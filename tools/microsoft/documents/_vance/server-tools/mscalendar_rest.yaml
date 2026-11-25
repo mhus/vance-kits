@@ -1,0 +1,117 @@
+# Outlook calendar via Microsoft Graph, with the user's own token.
+#
+# Same provider as mail and OneDrive — one Connect serves all.
+
+name: mscalendar_rest
+type: rest_api
+description: >
+  Outlook calendar via Microsoft Graph — list calendars, read, create
+  and change events. Works as the connecting user.
+enabled: true
+primary: false
+defaultDeferred: false
+labels:
+  - outlook
+  - calendar
+  - microsoft
+parameters:
+  baseUrl: "https://graph.microsoft.com/v1.0"
+  auth:
+    type: bearer
+    token: "{{secret:user:oauth.microsoft.access_token}}"
+  timeoutSeconds: 30
+  specInline: |
+    openapi: 3.0.1
+    info: { title: Outlook calendar (Microsoft Graph subset), version: "1.0" }
+    paths:
+      /me/calendars:
+        get:
+          operationId: calendar.calendars.list
+          summary: List the user's calendars.
+          responses: { "200": { description: ok } }
+      /me/calendarView:
+        get:
+          operationId: calendar.events.range
+          summary: Events of the default calendar in a time range, recurring events expanded.
+          parameters:
+            - { name: startDateTime, in: query, required: true, description: "ISO 8601 with offset.", schema: { type: string } }
+            - { name: endDateTime, in: query, required: true, description: "ISO 8601 with offset.", schema: { type: string } }
+            - { name: $select, in: query, schema: { type: string } }
+            - { name: $orderby, in: query, schema: { type: string } }
+            - { name: $top, in: query, schema: { type: integer } }
+            - { name: $skip, in: query, schema: { type: integer } }
+            - { name: Prefer, in: header, description: 'outlook.timezone="Europe/Berlin" returns times in that zone.', schema: { type: string } }
+          responses: { "200": { description: ok } }
+      /me/calendars/{calendarId}/calendarView:
+        get:
+          operationId: calendar.calendars.range
+          summary: Events of one calendar in a time range.
+          parameters:
+            - { name: calendarId, in: path, required: true, schema: { type: string } }
+            - { name: startDateTime, in: query, required: true, schema: { type: string } }
+            - { name: endDateTime, in: query, required: true, schema: { type: string } }
+            - { name: $select, in: query, schema: { type: string } }
+            - { name: $top, in: query, schema: { type: integer } }
+            - { name: Prefer, in: header, schema: { type: string } }
+          responses: { "200": { description: ok } }
+      /me/events:
+        post:
+          operationId: calendar.events.create
+          summary: Create an event in the default calendar.
+          requestBody:
+            required: true
+            content: { application/json: { schema: { type: object } } }
+          responses: { "201": { description: created } }
+      /me/events/{eventId}:
+        get:
+          operationId: calendar.events.get
+          summary: Read one event.
+          parameters:
+            - { name: eventId, in: path, required: true, schema: { type: string } }
+            - { name: $select, in: query, schema: { type: string } }
+            - { name: Prefer, in: header, schema: { type: string } }
+          responses: { "200": { description: ok } }
+        patch:
+          operationId: calendar.events.update
+          summary: Change fields of an event.
+          parameters:
+            - { name: eventId, in: path, required: true, schema: { type: string } }
+          requestBody:
+            required: true
+            content: { application/json: { schema: { type: object } } }
+          responses: { "200": { description: ok } }
+        delete:
+          operationId: calendar.events.delete
+          summary: Delete an event.
+          parameters:
+            - { name: eventId, in: path, required: true, schema: { type: string } }
+          responses: { "204": { description: deleted } }
+      /me/calendar/getSchedule:
+        post:
+          operationId: calendar.schedule.get
+          summary: Free and busy times of people or rooms (work or school accounts).
+          requestBody:
+            required: true
+            content: { application/json: { schema: { type: object } } }
+          responses: { "200": { description: ok } }
+promptHint: |
+  ## Outlook calendar (Microsoft Graph)
+
+  The user's calendar is connected. Calls act as the user.
+
+  - What is on: `mscalendar_rest__calendar_events_range` —
+    `{"startDateTime":"2026-05-21T00:00:00+02:00",
+      "endDateTime":"2026-05-22T00:00:00+02:00",
+      "orderby":"start/dateTime",
+      "select":"id,subject,start,end,location,attendees,isAllDay",
+      "Prefer":"outlook.timezone=\"Europe/Berlin\""}`.
+    Without `Prefer` the times come in UTC.
+  - Create: `_events_create` —
+    `{"body":{"subject":"Lunch",
+      "start":{"dateTime":"2026-05-21T12:00:00","timeZone":"Europe/Berlin"},
+      "end":{"dateTime":"2026-05-21T13:00:00","timeZone":"Europe/Berlin"},
+      "attendees":[{"emailAddress":{"address":"bob@example.com"},"type":"required"}]}}`.
+    Attendees receive an invitation — confirm with the user first.
+  - All-day: `"isAllDay":true`, start and end at midnight, end exclusive.
+  - `_events_update` changes only the fields in `body`.
+  - `_events_delete` removes the event; ask before deleting.

@@ -1,0 +1,32 @@
+name: tools-microsoft
+description: |
+  Microsoft 365 integration via OAuth 2.0 (Entra ID) + Microsoft Graph.
+  Vance acts on behalf of the connecting user — a sent mail comes from
+  the user, a created event lands in their calendar, an uploaded file
+  appears in their OneDrive.
+
+  v1 covers Outlook mail, Outlook calendar and OneDrive.
+
+  After apply:
+
+    documents/_vance/oauth/microsoft.yaml              — provider with the
+                                                  chosen user-scopes
+    documents/_vance/server-tools/outlook_rest.yaml    — requires: mail
+    documents/_vance/server-tools/mscalendar_rest.yaml — requires: calendar
+    documents/_vance/server-tools/onedrive_rest.yaml   — requires: files
+
+    setting oauth.microsoft.client_secret      — encrypted on _tenant
+
+  **Prerequisites for the user:**
+
+    - An app registration in the Microsoft Entra admin center
+      (https://entra.microsoft.com → App registrations).
+    - Platform "Web" with a redirect URI matching this deployment's public base
+      URL, e.g. for local development (`wb dev`, port 9901):
+        http://localhost:9901/brain/<tenant>/oauth-client/microsoft/callback
+    - A client secret (note its expiry date, it has to be renewed).
+    - Delegated Microsoft Graph permissions for the chosen features:
+        mail     Mail.ReadWrite, Mail.Send
+        calendar Calendars.ReadWrite
+        files    Files.ReadWrite
+      plus openid, email, profile, offline_access, User.Read.

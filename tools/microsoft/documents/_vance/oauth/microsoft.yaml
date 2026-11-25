@@ -1,0 +1,19 @@
+# OAuth 2.0 / OpenID Connect provider for Microsoft Entra ID.
+#
+# clientId and directoryId come from the template inputs. The client
+# secret is the tenant PASSWORD setting oauth.microsoft.client_secret.
+#
+# Redirect URI the app registration must list:
+#   <public base URL>/brain/<tenant>/oauth-client/microsoft/callback
+# Local development with `wb dev`: base URL http://localhost:9901.
+#
+# The endpoints come from the discovery document of the directory.
+# Entra issues a new refresh token on refresh; the brain stores whatever
+# comes back.
+
+type: oidc
+clientId: {{var:clientId}}
+discoveryUrl: https://login.microsoftonline.com/{{var:directoryId}}/v2.0/.well-known/openid-configuration
+scopes: {{var:oauth_scopes}}
+extra:
+  usePkce: true

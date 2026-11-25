@@ -1,0 +1,92 @@
+version: "1.0"
+artifact: true
+hasEncryptedSecrets: false
+name: microsoft
+title: "Microsoft 365 (Outlook, Calendar, OneDrive)"
+description: |
+  Connect Vance to a Microsoft 365 account via OAuth 2.0 and a user
+  token. Vance acts on the user's behalf — sent mails come from the
+  user, created events land in their calendar, uploaded files appear in
+  their OneDrive.
+
+  After apply: open Web-UI → Connected Accounts → microsoft → "Connect"
+  to run the OAuth handshake.
+
+inputs:
+  - name: features
+    type: multiselect
+    label: "Microsoft 365 surfaces"
+    help: >
+      Pick at least one. Each feature adds its permissions and the matching
+      REST tool pack. Re-apply this template later to add or remove —
+      connect again in Connected Accounts afterwards, so the new
+      permissions are granted.
+    required: true
+    choices:
+      - { value: mail,     label: "Outlook mail (read, send, organise)", default: true }
+      - { value: calendar, label: "Outlook calendar (events)",           default: true }
+      - { value: files,    label: "OneDrive (search, read, upload)",     default: true }
+
+  - name: directoryId
+    type: string
+    label: "Directory (tenant) ID"
+    help: >
+      From the app registration's overview page. Limits the login to the
+      accounts of that directory. An app registered for several directories
+      takes 'organizations' or 'common' instead.
+    required: true
+
+  - name: clientId
+    type: string
+    label: "Application (client) ID"
+    help: >
+      From the app registration's overview page.
+    required: true
+
+  - name: clientSecret
+    type: password
+    label: "Client secret (value)"
+    help: >
+      From "Certificates & secrets" of the app registration — the secret's
+      Value, not its Secret ID. Encrypted at rest as tenant setting
+      oauth.microsoft.client_secret.
+    required: true
+    target:
+      kind: setting
+      scope: project
+      project: _tenant
+      key: oauth.microsoft.client_secret
+
+derived:
+  - name: oauth_scopes
+    kind: union
+    from: features
+    base:
+      - openid
+      - email
+      - profile
+      # Without offline_access there is no refresh token and the login
+      # ends with the first access token.
+      - offline_access
+      - User.Read
+    perChoice:
+      mail:
+        - Mail.ReadWrite
+        - Mail.Send
+      calendar:
+        - Calendars.ReadWrite
+      files:
+        - Files.ReadWrite
+
+documents:
+  - { path: _vance/server-tools/outlook_rest.yaml,    requires: mail }
+  - { path: _vance/server-tools/mscalendar_rest.yaml, requires: calendar }
+  - { path: _vance/server-tools/onedrive_rest.yaml,   requires: files }
+
+postInstall:
+  kind: oauth-connect
+  provider: microsoft
+  message: >
+    Final step: open Connected Accounts in the Web-UI and click "Connect"
+    next to microsoft. The Outlook, calendar and OneDrive tools become
+    callable from your chat sessions immediately afterwards.

@@ -1,0 +1,168 @@
+# Outlook mail via Microsoft Graph, with the user's own token.
+#
+# Requires the sibling `_vance/oauth/microsoft.yaml` provider and a
+# completed Connect with Mail.ReadWrite + Mail.Send.
+#
+# The spec is inline and holds only the operations offered here: the
+# published Graph spec is far too large to load at runtime.
+# Permanent deletion is deliberately not part of it.
+
+name: outlook_rest
+type: rest_api
+description: >
+  Outlook mail via Microsoft Graph — read, search, send, move and flag
+  messages. Works as the connecting user.
+enabled: true
+primary: false
+defaultDeferred: false
+labels:
+  - outlook
+  - mail
+  - microsoft
+parameters:
+  baseUrl: "https://graph.microsoft.com/v1.0"
+  auth:
+    type: bearer
+    token: "{{secret:user:oauth.microsoft.access_token}}"
+  timeoutSeconds: 30
+  specInline: |
+    openapi: 3.0.1
+    info: { title: Outlook mail (Microsoft Graph subset), version: "1.0" }
+    paths:
+      /me/mailFolders:
+        get:
+          operationId: outlook.folders.list
+          summary: List the mail folders.
+          parameters:
+            - { name: $top, in: query, schema: { type: integer } }
+          responses: { "200": { description: ok } }
+      /me/messages:
+        get:
+          operationId: outlook.messages.list
+          summary: List or search messages in all folders.
+          parameters:
+            - { name: $search, in: query, description: "Search text in double quotes; not combinable with $filter or $orderby.", schema: { type: string } }
+            - { name: $filter, in: query, description: "OData filter, e.g. isRead eq false", schema: { type: string } }
+            - { name: $orderby, in: query, schema: { type: string } }
+            - { name: $select, in: query, description: "Comma-separated fields.", schema: { type: string } }
+            - { name: $top, in: query, schema: { type: integer } }
+            - { name: $skip, in: query, schema: { type: integer } }
+            - { name: $skiptoken, in: query, description: "The $skiptoken value of @odata.nextLink.", schema: { type: string } }
+          responses: { "200": { description: ok } }
+        post:
+          operationId: outlook.messages.createDraft
+          summary: Create a draft.
+          requestBody:
+            required: true
+            content: { application/json: { schema: { type: object } } }
+          responses: { "201": { description: created } }
+      /me/mailFolders/{folderId}/messages:
+        get:
+          operationId: outlook.folders.listMessages
+          summary: List the messages of one folder.
+          parameters:
+            - { name: folderId, in: path, required: true, description: "Folder id or inbox, drafts, sentitems, archive, deleteditems, junkemail.", schema: { type: string } }
+            - { name: $filter, in: query, schema: { type: string } }
+            - { name: $orderby, in: query, schema: { type: string } }
+            - { name: $select, in: query, schema: { type: string } }
+            - { name: $top, in: query, schema: { type: integer } }
+            - { name: $skip, in: query, schema: { type: integer } }
+          responses: { "200": { description: ok } }
+      /me/messages/{messageId}:
+        get:
+          operationId: outlook.messages.get
+          summary: Read one message.
+          parameters:
+            - { name: messageId, in: path, required: true, schema: { type: string } }
+            - { name: $select, in: query, schema: { type: string } }
+            - { name: Prefer, in: header, description: 'outlook.body-content-type="text" returns the body as plain text.', schema: { type: string } }
+          responses: { "200": { description: ok } }
+        patch:
+          operationId: outlook.messages.update
+          summary: Mark read or unread, flag, categorise, or edit a draft.
+          parameters:
+            - { name: messageId, in: path, required: true, schema: { type: string } }
+          requestBody:
+            required: true
+            content: { application/json: { schema: { type: object } } }
+          responses: { "200": { description: ok } }
+      /me/messages/{messageId}/attachments:
+        get:
+          operationId: outlook.messages.listAttachments
+          summary: List the attachments of a message.
+          parameters:
+            - { name: messageId, in: path, required: true, schema: { type: string } }
+            - { name: $select, in: query, description: "Use name,contentType,size to leave out the content.", schema: { type: string } }
+          responses: { "200": { description: ok } }
+      /me/messages/{messageId}/move:
+        post:
+          operationId: outlook.messages.move
+          summary: Move a message to another folder (deleteditems is the trash).
+          parameters:
+            - { name: messageId, in: path, required: true, schema: { type: string } }
+          requestBody:
+            required: true
+            content: { application/json: { schema: { type: object } } }
+          responses: { "201": { description: moved } }
+      /me/messages/{messageId}/createReply:
+        post:
+          operationId: outlook.messages.createReply
+          summary: Create a draft that replies to a message.
+          parameters:
+            - { name: messageId, in: path, required: true, schema: { type: string } }
+          requestBody:
+            content: { application/json: { schema: { type: object } } }
+          responses: { "201": { description: created } }
+      /me/messages/{messageId}/send:
+        post:
+          operationId: outlook.messages.sendDraft
+          summary: Send an existing draft.
+          parameters:
+            - { name: messageId, in: path, required: true, schema: { type: string } }
+          responses: { "202": { description: accepted } }
+      /me/sendMail:
+        post:
+          operationId: outlook.messages.send
+          summary: Send a new message.
+          requestBody:
+            required: true
+            content: { application/json: { schema: { type: object } } }
+          responses: { "202": { description: accepted } }
+promptHint: |
+  ## Outlook mail (Microsoft Graph)
+
+  The user's Outlook mailbox is connected. Calls act as the user.
+
+  Read:
+  - `outlook_rest__outlook_messages_list` —
+    `{"top":20,"orderby":"receivedDateTime desc",
+       "select":"id,subject,from,receivedDateTime,isRead,bodyPreview"}`.
+    Always pass `select`; full messages are large.
+  - Search: `{"search":"\"invoice\"","top":20}` — the term carries its
+    own double quotes. `search` cannot be combined with `filter` or
+    `orderby`.
+  - Unread: `{"filter":"isRead eq false"}`.
+  - `outlook_rest__outlook_messages_get` —
+    `{"messageId":"<id>","Prefer":"outlook.body-content-type=\"text\""}`.
+  - More results: the answer carries `@odata.nextLink`; pass its
+    `$skip` as `skip` or its `$skiptoken` as `skiptoken`.
+
+  Send:
+  - `outlook_rest__outlook_messages_send` —
+    `{"body":{"message":{"subject":"…",
+       "body":{"contentType":"Text","content":"…"},
+       "toRecipients":[{"emailAddress":{"address":"a@example.com"}}]}}}`.
+    Answers 202 without content.
+  - To let the user look first, `_messages_createDraft` (body is the
+    message object itself, without the `message` wrapper), then
+    `_messages_sendDraft`.
+  - Reply: `_messages_createReply` with `{"messageId":"<id>",
+    "body":{"comment":"…"}}`, then `_messages_sendDraft` with the id of
+    the draft.
+
+  Organise:
+  - Read/unread: `_messages_update` with `{"body":{"isRead":true}}`.
+  - Flag: `{"body":{"flag":{"flagStatus":"flagged"}}}`.
+  - Move or trash: `_messages_move` with
+    `{"body":{"destinationId":"archive"}}` or `"deleteditems"`. The
+    message gets a new id.

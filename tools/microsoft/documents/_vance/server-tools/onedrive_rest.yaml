@@ -1,0 +1,123 @@
+# OneDrive via Microsoft Graph, with the user's own token.
+#
+# Same provider as mail and calendar — one Connect serves all.
+#
+# There is no content-download operation: Graph answers it with a
+# redirect, which the REST pack does not follow. An item's metadata
+# carries a short-lived download URL instead.
+
+name: onedrive_rest
+type: rest_api
+description: >
+  OneDrive via Microsoft Graph — search and browse files, read their
+  metadata, upload text files, create folders and sharing links.
+enabled: true
+primary: false
+defaultDeferred: false
+labels:
+  - onedrive
+  - files
+  - microsoft
+parameters:
+  baseUrl: "https://graph.microsoft.com/v1.0"
+  auth:
+    type: bearer
+    token: "{{secret:user:oauth.microsoft.access_token}}"
+  timeoutSeconds: 60
+  specInline: |
+    openapi: 3.0.1
+    info: { title: OneDrive (Microsoft Graph subset), version: "1.0" }
+    paths:
+      /me/drive/root/children:
+        get:
+          operationId: onedrive.root.list
+          summary: List the top folder.
+          parameters:
+            - { name: $select, in: query, schema: { type: string } }
+            - { name: $top, in: query, schema: { type: integer } }
+            - { name: $skiptoken, in: query, schema: { type: string } }
+          responses: { "200": { description: ok } }
+      /me/drive/items/{itemId}/children:
+        get:
+          operationId: onedrive.folders.list
+          summary: List a folder.
+          parameters:
+            - { name: itemId, in: path, required: true, schema: { type: string } }
+            - { name: $select, in: query, schema: { type: string } }
+            - { name: $top, in: query, schema: { type: integer } }
+            - { name: $skiptoken, in: query, schema: { type: string } }
+          responses: { "200": { description: ok } }
+        post:
+          operationId: onedrive.folders.create
+          summary: Create a folder.
+          parameters:
+            - { name: itemId, in: path, required: true, description: "Parent folder id, or root.", schema: { type: string } }
+          requestBody:
+            required: true
+            content: { application/json: { schema: { type: object } } }
+          responses: { "201": { description: created } }
+      /me/drive/root/search(q='{query}'):
+        get:
+          operationId: onedrive.items.search
+          summary: Search files by name and content.
+          parameters:
+            - { name: query, in: path, required: true, description: "Search text without quotes.", schema: { type: string } }
+            - { name: $select, in: query, schema: { type: string } }
+            - { name: $top, in: query, schema: { type: integer } }
+            - { name: $skiptoken, in: query, schema: { type: string } }
+          responses: { "200": { description: ok } }
+      /me/drive/items/{itemId}:
+        get:
+          operationId: onedrive.items.get
+          summary: Metadata of a file or folder, with a download URL for files.
+          parameters:
+            - { name: itemId, in: path, required: true, schema: { type: string } }
+            - { name: $select, in: query, schema: { type: string } }
+          responses: { "200": { description: ok } }
+        patch:
+          operationId: onedrive.items.update
+          summary: Rename or move.
+          parameters:
+            - { name: itemId, in: path, required: true, schema: { type: string } }
+          requestBody:
+            required: true
+            content: { application/json: { schema: { type: object } } }
+          responses: { "200": { description: ok } }
+      /me/drive/items/{parentId}:/{fileName}:/content:
+        put:
+          operationId: onedrive.files.upload
+          summary: Create or overwrite a text file.
+          parameters:
+            - { name: parentId, in: path, required: true, description: "Parent folder id, or root.", schema: { type: string } }
+            - { name: fileName, in: path, required: true, schema: { type: string } }
+          requestBody:
+            required: true
+            content: { text/plain: { schema: { type: string } } }
+          responses: { "201": { description: created } }
+      /me/drive/items/{itemId}/createLink:
+        post:
+          operationId: onedrive.items.createLink
+          summary: Create a sharing link.
+          parameters:
+            - { name: itemId, in: path, required: true, schema: { type: string } }
+          requestBody:
+            required: true
+            content: { application/json: { schema: { type: object } } }
+          responses: { "201": { description: created } }
+promptHint: |
+  ## OneDrive (Microsoft Graph)
+
+  The user's OneDrive is connected. Calls act as the user.
+
+  - Search: `onedrive_rest__onedrive_items_search` —
+    `{"query":"onboarding","select":"id,name,size,lastModifiedDateTime,webUrl","top":20}`.
+  - Browse: `_root_list`, then `_folders_list` with the folder's `itemId`.
+  - Read a file: `_items_get` with `{"itemId":"<id>"}`. The answer
+    carries `@microsoft.graph.downloadUrl`, a short-lived URL that needs
+    no login.
+  - Upload text: `_files_upload` —
+    `{"parentId":"root","fileName":"notes.txt","body":"…"}`. An existing
+    file of that name is overwritten; check first.
+  - Sharing link: `_items_createLink` —
+    `{"itemId":"<id>","body":{"type":"view","scope":"organization"}}`.
+    A link gives other people access — confirm with the user first.
