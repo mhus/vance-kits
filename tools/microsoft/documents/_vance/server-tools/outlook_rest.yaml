@@ -142,6 +142,8 @@ promptHint: |
     own double quotes. `search` cannot be combined with `filter` or
     `orderby`.
   - Unread: `{"filter":"isRead eq false"}`.
+  - Text in a filter stands in single quotes; double every single
+    quote inside it: `{"filter":"subject eq 'Mike''s notes'"}`.
   - `outlook_rest__outlook_messages_get` —
     `{"messageId":"<id>","Prefer":"outlook.body-content-type=\"text\""}`.
   - More results: the answer carries `@odata.nextLink`; pass its

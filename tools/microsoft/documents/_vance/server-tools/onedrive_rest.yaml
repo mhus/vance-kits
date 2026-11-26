@@ -61,7 +61,7 @@ parameters:
           operationId: onedrive.items.search
           summary: Search files by name and content.
           parameters:
-            - { name: query, in: path, required: true, description: "Search text without quotes.", schema: { type: string } }
+            - { name: query, in: path, required: true, description: "Search text without surrounding quotes. Double every single quote inside it (Mike''s).", schema: { type: string } }
             - { name: $select, in: query, schema: { type: string } }
             - { name: $top, in: query, schema: { type: integer } }
             - { name: $skiptoken, in: query, schema: { type: string } }
@@ -111,6 +111,8 @@ promptHint: |
 
   - Search: `onedrive_rest__onedrive_items_search` —
     `{"query":"onboarding","select":"id,name,size,lastModifiedDateTime,webUrl","top":20}`.
+    A single quote inside the search text must be doubled, or the call
+    fails: search for `Mike's notes` with `{"query":"Mike''s notes"}`.
   - Browse: `_root_list`, then `_folders_list` with the folder's `itemId`.
   - Read a file: `_items_get` with `{"itemId":"<id>"}`. The answer
     carries `@microsoft.graph.downloadUrl`, a short-lived URL that needs
