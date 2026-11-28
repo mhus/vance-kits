@@ -1,0 +1,50 @@
+# Meeting rooms via Microsoft Graph. Place.Read.All needs a directory administrator's consent.
+
+name: msrooms_rest
+type: rest_api
+description: >
+  Meeting rooms of the organisation via Microsoft Graph.
+enabled: true
+primary: false
+defaultDeferred: true
+labels:
+  - microsoft
+  - calendar
+  - rooms
+parameters:
+  baseUrl: "https://graph.microsoft.com/v1.0"
+  auth:
+    type: bearer
+    token: "{{secret:user:oauth.microsoft.access_token}}"
+  timeoutSeconds: 30
+  specInline: |
+    openapi: 3.0.1
+    info: { title: Microsoft meeting rooms (Graph subset), version: "1.0" }
+    paths:
+      /places/microsoft.graph.room:
+        get:
+          operationId: msrooms.rooms.list
+          summary: List the meeting rooms.
+          parameters:
+            - { name: $top, in: query, schema: { type: integer } }
+            - { name: $filter, in: query, schema: { type: string } }
+          responses: { "200": { description: ok } }
+      /places/microsoft.graph.roomList:
+        get:
+          operationId: msrooms.roomLists.list
+          summary: List the room lists (buildings, floors).
+          responses: { "200": { description: ok } }
+      /places/{roomList}/microsoft.graph.roomlist/rooms:
+        get:
+          operationId: msrooms.roomLists.rooms
+          summary: Rooms of one room list.
+          parameters:
+            - { name: roomList, in: path, required: true, description: "Address of the room list.", schema: { type: string } }
+          responses: { "200": { description: ok } }
+promptHint: |
+  ## Meeting rooms (Microsoft Graph)
+
+  `msrooms_rest__msrooms_rooms_list` names the rooms with their
+  address. Whether a room is free:
+  `mscalendar_rest__calendar_schedule_get` with the room addresses.
+  Book a room by adding it to an event as attendee of type `resource`.

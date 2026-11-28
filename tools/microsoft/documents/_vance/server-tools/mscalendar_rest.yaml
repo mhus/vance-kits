@@ -86,6 +86,76 @@ parameters:
           parameters:
             - { name: eventId, in: path, required: true, schema: { type: string } }
           responses: { "204": { description: deleted } }
+      /me/events/{eventId}/instances:
+        get:
+          operationId: calendar.events.instances
+          summary: Occurrences of a recurring event in a time range.
+          parameters:
+            - { name: eventId, in: path, required: true, description: "Id of the series master.", schema: { type: string } }
+            - { name: startDateTime, in: query, required: true, description: "ISO 8601 with offset.", schema: { type: string } }
+            - { name: endDateTime, in: query, required: true, description: "ISO 8601 with offset.", schema: { type: string } }
+            - { name: $select, in: query, schema: { type: string } }
+            - { name: $top, in: query, schema: { type: integer } }
+            - { name: Prefer, in: header, schema: { type: string } }
+          responses: { "200": { description: ok } }
+      /me/events/{eventId}/attachments:
+        get:
+          operationId: calendar.events.attachments
+          summary: List the attachments of an event.
+          parameters:
+            - { name: eventId, in: path, required: true, schema: { type: string } }
+            - { name: $select, in: query, description: "Use name,contentType,size to leave out the content.", schema: { type: string } }
+          responses: { "200": { description: ok } }
+      /me/events/{eventId}/accept:
+        post:
+          operationId: calendar.events.accept
+          summary: Accept an invitation.
+          parameters:
+            - { name: eventId, in: path, required: true, schema: { type: string } }
+          requestBody:
+            required: true
+            content: { application/json: { schema: { $ref: '#/components/schemas/Accept' } } }
+          responses: { "202": { description: ok } }
+      /me/events/{eventId}/tentativelyAccept:
+        post:
+          operationId: calendar.events.tentativelyAccept
+          summary: Accept tentatively, optionally proposing a new time.
+          parameters:
+            - { name: eventId, in: path, required: true, schema: { type: string } }
+          requestBody:
+            required: true
+            content: { application/json: { schema: { $ref: '#/components/schemas/Respond' } } }
+          responses: { "202": { description: ok } }
+      /me/events/{eventId}/decline:
+        post:
+          operationId: calendar.events.decline
+          summary: Decline an invitation, optionally proposing a new time.
+          parameters:
+            - { name: eventId, in: path, required: true, schema: { type: string } }
+          requestBody:
+            required: true
+            content: { application/json: { schema: { $ref: '#/components/schemas/Respond' } } }
+          responses: { "202": { description: ok } }
+      /me/findMeetingTimes:
+        post:
+          operationId: calendar.meetingTimes.find
+          summary: Suggest times that suit the attendees (work or school accounts).
+          parameters:
+            - { name: Prefer, in: header, schema: { type: string } }
+          requestBody:
+            required: true
+            content: { application/json: { schema: { $ref: '#/components/schemas/FindMeetingTimes' } } }
+          responses: { "200": { description: ok } }
+      /me/mailboxSettings:
+        get:
+          operationId: calendar.settings.get
+          summary: Time zone, working hours and date formats of the user.
+          responses: { "200": { description: ok } }
+      /me/outlook/masterCategories:
+        get:
+          operationId: calendar.categories.list
+          summary: List the categories an event can carry.
+          responses: { "200": { description: ok } }
       /me/calendar/getSchedule:
         post:
           operationId: calendar.schedule.get
@@ -137,6 +207,43 @@ parameters:
             reminderMinutesBeforeStart: { type: integer }
             showAs: { type: string, description: "free, tentative, busy, oof or workingElsewhere." }
             categories: { type: array, items: { type: string } }
+        Accept:
+          type: object
+          properties:
+            comment: { type: string }
+            sendResponse: { type: boolean, description: "false answers without telling the organiser." }
+        Respond:
+          type: object
+          properties:
+            comment: { type: string }
+            sendResponse: { type: boolean, description: "Must be true when a new time is proposed." }
+            proposedNewTime:
+              type: object
+              properties:
+                start: { $ref: '#/components/schemas/DateTimeZone' }
+                end: { $ref: '#/components/schemas/DateTimeZone' }
+              required: [start, end]
+        FindMeetingTimes:
+          type: object
+          properties:
+            attendees: { type: array, items: { $ref: '#/components/schemas/Attendee' } }
+            timeConstraint:
+              type: object
+              properties:
+                activityDomain: { type: string, description: "work, personal or unrestricted." }
+                timeSlots:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      start: { $ref: '#/components/schemas/DateTimeZone' }
+                      end: { $ref: '#/components/schemas/DateTimeZone' }
+                    required: [start, end]
+              required: [timeSlots]
+            meetingDuration: { type: string, description: "ISO 8601 duration, e.g. PT1H." }
+            maxCandidates: { type: integer }
+            minimumAttendeePercentage: { type: integer }
+            isOrganizerOptional: { type: boolean }
         Schedule:
           type: object
           properties:
@@ -166,3 +273,17 @@ promptHint: |
   - All-day: `"isAllDay":true`, start and end at midnight, end exclusive.
   - `_events_update` changes only the fields in `body`.
   - `_events_delete` removes the event; ask before deleting.
+  - Invitations: `_events_accept`, `_events_tentativelyAccept`,
+    `_events_decline` with `{"eventId":"<id>","body":{"sendResponse":true}}`.
+    A new time is proposed with tentative or decline:
+    `"body":{"sendResponse":true,"proposedNewTime":{"start":{…},"end":{…}}}`.
+    The organiser gets an answer — confirm with the user first.
+  - Proposals others made: `_events_get` with
+    `{"select":"subject,attendees"}`; each attendee may carry
+    `proposedNewTime`. Apply one with `_events_update` (new start/end).
+  - Find a slot: `_meetingTimes_find` with attendees,
+    `timeConstraint.timeSlots` and `"meetingDuration":"PT30M"`.
+    Free/busy of people or rooms, also to check a booking:
+    `_schedule_get`.
+  - Recurring series: `_events_instances` takes the series master id.
+  - The user's time zone and working hours: `_settings_get`.

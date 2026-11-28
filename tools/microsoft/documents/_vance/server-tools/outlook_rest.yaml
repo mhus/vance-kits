@@ -35,7 +35,57 @@ parameters:
           summary: List the mail folders.
           parameters:
             - { name: $top, in: query, schema: { type: integer } }
+            - { name: $filter, in: query, description: "e.g. displayName eq 'Invoices'", schema: { type: string } }
           responses: { "200": { description: ok } }
+        post:
+          operationId: outlook.folders.create
+          summary: Create a top-level mail folder.
+          requestBody:
+            required: true
+            content: { application/json: { schema: { $ref: '#/components/schemas/NewMailFolder' } } }
+          responses: { "201": { description: created } }
+      /me/mailFolders/{folderId}/childFolders:
+        get:
+          operationId: outlook.folders.listChildren
+          summary: List the subfolders of a folder.
+          parameters:
+            - { name: folderId, in: path, required: true, schema: { type: string } }
+            - { name: $top, in: query, schema: { type: integer } }
+          responses: { "200": { description: ok } }
+        post:
+          operationId: outlook.folders.createChild
+          summary: Create a subfolder.
+          parameters:
+            - { name: folderId, in: path, required: true, description: "Parent folder id or inbox, archive.", schema: { type: string } }
+          requestBody:
+            required: true
+            content: { application/json: { schema: { $ref: '#/components/schemas/NewMailFolder' } } }
+          responses: { "201": { description: ok } }
+      /me/outlook/masterCategories:
+        get:
+          operationId: outlook.categories.list
+          summary: List the categories a message can carry.
+          responses: { "200": { description: ok } }
+      /me/messages/{messageId}/forward:
+        post:
+          operationId: outlook.messages.forward
+          summary: Forward a message right away.
+          parameters:
+            - { name: messageId, in: path, required: true, schema: { type: string } }
+          requestBody:
+            required: true
+            content: { application/json: { schema: { $ref: '#/components/schemas/Forward' } } }
+          responses: { "202": { description: ok } }
+      /me/messages/{messageId}/createForward:
+        post:
+          operationId: outlook.messages.createForward
+          summary: Create a draft that forwards a message.
+          parameters:
+            - { name: messageId, in: path, required: true, schema: { type: string } }
+          requestBody:
+            required: true
+            content: { application/json: { schema: { $ref: '#/components/schemas/Forward' } } }
+          responses: { "201": { description: ok } }
       /me/messages:
         get:
           operationId: outlook.messages.list
@@ -157,6 +207,18 @@ parameters:
             ccRecipients: { type: array, items: { $ref: '#/components/schemas/Recipient' } }
             bccRecipients: { type: array, items: { $ref: '#/components/schemas/Recipient' } }
             importance: { type: string, description: "low, normal or high." }
+            from: { $ref: '#/components/schemas/Recipient' }
+        NewMailFolder:
+          type: object
+          properties:
+            displayName: { type: string }
+          required: [displayName]
+        Forward:
+          type: object
+          properties:
+            comment: { type: string, description: "Text placed above the forwarded message." }
+            toRecipients: { type: array, items: { $ref: '#/components/schemas/Recipient' } }
+          required: [toRecipients]
         SendMail:
           type: object
           properties:
@@ -229,3 +291,15 @@ promptHint: |
   - Move or trash: `_messages_move` with
     `{"body":{"destinationId":"archive"}}` or `"deleteditems"`. The
     message gets a new id.
+  - Categories: `_categories_list` names the existing ones;
+    `_messages_update` with `{"body":{"categories":["…"]}}` replaces
+    the whole list — send the current ones plus or minus yours.
+  - Folders: `_folders_create` / `_folders_createChild` with
+    `{"body":{"displayName":"…"}}`.
+  - Drafts: `_folders_listMessages` with `{"folderId":"drafts"}`.
+
+  Forward:
+  - `_messages_forward` with `{"messageId":"<id>","body":{"comment":"…",
+    "toRecipients":[{"emailAddress":{"address":"a@example.com"}}]}}`
+    sends at once; `_messages_createForward` only creates the draft.
+    Confirm with the user before anything leaves the mailbox.

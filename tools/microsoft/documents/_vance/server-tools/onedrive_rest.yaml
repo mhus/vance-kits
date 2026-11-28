@@ -28,6 +28,21 @@ parameters:
     openapi: 3.0.1
     info: { title: OneDrive (Microsoft Graph subset), version: "1.0" }
     paths:
+      /me/drives:
+        get:
+          operationId: onedrive.drives.list
+          summary: List the drives available to the user.
+          parameters:
+            - { name: $select, in: query, schema: { type: string } }
+          responses: { "200": { description: ok } }
+      /me/drive/root:/{folderPath}:
+        get:
+          operationId: onedrive.folders.getByPath
+          summary: A top-level item by its name.
+          parameters:
+            - { name: folderPath, in: path, required: true, description: "Name of a folder or file in the top folder, without slashes.", schema: { type: string } }
+            - { name: $select, in: query, schema: { type: string } }
+          responses: { "200": { description: ok } }
       /me/drive/root/children:
         get:
           operationId: onedrive.root.list
@@ -147,6 +162,11 @@ promptHint: |
   - Upload text: `_files_upload` —
     `{"parentId":"root","fileName":"notes.txt","body":"…"}`. An existing
     file of that name is overwritten; check first.
+  - A folder by name: `_folders_getByPath` with
+    `{"folderPath":"Reports"}` finds it in the top folder; deeper ones
+    are found with `_items_search` (folders carry a `folder` field).
+  - `_drives_list` names the drives; the other tools work on the
+    user's own OneDrive.
   - Sharing link: `_items_createLink` —
     `{"itemId":"<id>","body":{"type":"view","scope":"organization"}}`.
     A link gives other people access — confirm with the user first.

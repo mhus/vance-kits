@@ -5,7 +5,8 @@ description: |
   the user, a created event lands in their calendar, an uploaded file
   appears in their OneDrive.
 
-  v1 covers Outlook mail, Outlook calendar and OneDrive.
+  Covers Outlook mail, Outlook calendar and OneDrive, and optionally
+  people and contacts, shared mailboxes and meeting rooms.
 
   After apply:
 
@@ -14,6 +15,9 @@ description: |
     documents/_vance/server-tools/outlook_rest.yaml    — requires: mail
     documents/_vance/server-tools/mscalendar_rest.yaml — requires: calendar
     documents/_vance/server-tools/onedrive_rest.yaml   — requires: files
+    documents/_vance/server-tools/mscontacts_rest.yaml — requires: people
+    documents/_vance/server-tools/msshared_rest.yaml   — requires: shared
+    documents/_vance/server-tools/msrooms_rest.yaml    — requires: rooms
 
     setting oauth.microsoft.client_secret      — encrypted on _tenant
 
@@ -26,7 +30,10 @@ description: |
         http://localhost:9901/brain/<tenant>/oauth-client/microsoft/callback
     - A client secret (note its expiry date, it has to be renewed).
     - Delegated Microsoft Graph permissions for the chosen features:
-        mail     Mail.ReadWrite, Mail.Send
-        calendar Calendars.ReadWrite
+        mail     Mail.ReadWrite, Mail.Send, MailboxSettings.Read
+        calendar Calendars.ReadWrite, Calendars.Read.Shared, MailboxSettings.Read
         files    Files.ReadWrite
+        people   User.ReadBasic.All, People.Read, Contacts.ReadWrite
+        shared   Mail.ReadWrite.Shared, Mail.Send.Shared
+        rooms    Place.Read.All (administrator consent)
       plus openid, email, profile, offline_access, User.Read.

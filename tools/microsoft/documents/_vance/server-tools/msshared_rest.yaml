@@ -1,0 +1,224 @@
+# Shared mailboxes via Microsoft Graph, with the user's own token.
+
+name: msshared_rest
+type: rest_api
+description: >
+  Shared Outlook mailboxes via Microsoft Graph — read, answer and organise mail in a mailbox the user has been given access to.
+enabled: true
+primary: false
+defaultDeferred: true
+labels:
+  - microsoft
+  - mail
+  - shared
+parameters:
+  baseUrl: "https://graph.microsoft.com/v1.0"
+  auth:
+    type: bearer
+    token: "{{secret:user:oauth.microsoft.access_token}}"
+  timeoutSeconds: 30
+  specInline: |
+    openapi: 3.0.1
+    info: { title: Shared Outlook mailboxes (Graph subset), version: "1.0" }
+    paths:
+      /users/{mailbox}/mailFolders:
+        get:
+          operationId: msshared.folders.list
+          summary: List or filter the folders of a shared mailbox.
+          parameters:
+            - { name: mailbox, in: path, required: true, description: "Address of the shared mailbox.", schema: { type: string } }
+            - { name: $filter, in: query, schema: { type: string } }
+            - { name: $top, in: query, schema: { type: integer } }
+          responses: { "200": { description: ok } }
+        post:
+          operationId: msshared.folders.create
+          summary: Create a folder in a shared mailbox.
+          parameters:
+            - { name: mailbox, in: path, required: true, description: "Address of the shared mailbox.", schema: { type: string } }
+          requestBody:
+            required: true
+            content: { application/json: { schema: { $ref: '#/components/schemas/NewMailFolder' } } }
+          responses: { "201": { description: ok } }
+      /users/{mailbox}/mailFolders/{folderId}/messages:
+        get:
+          operationId: msshared.folders.listMessages
+          summary: Messages of one folder; drafts lists the drafts.
+          parameters:
+            - { name: mailbox, in: path, required: true, description: "Address of the shared mailbox.", schema: { type: string } }
+            - { name: folderId, in: path, required: true, description: "Folder id or inbox, drafts, sentitems, archive.", schema: { type: string } }
+            - { name: $filter, in: query, schema: { type: string } }
+            - { name: $orderby, in: query, schema: { type: string } }
+            - { name: $select, in: query, description: "Comma-separated fields.", schema: { type: string } }
+            - { name: $top, in: query, schema: { type: integer } }
+          responses: { "200": { description: ok } }
+      /users/{mailbox}/messages:
+        get:
+          operationId: msshared.messages.list
+          summary: List or search the messages of a shared mailbox.
+          parameters:
+            - { name: mailbox, in: path, required: true, description: "Address of the shared mailbox.", schema: { type: string } }
+            - { name: $search, in: query, description: "Search text in double quotes; not with $filter or $orderby.", schema: { type: string } }
+            - { name: $filter, in: query, schema: { type: string } }
+            - { name: $orderby, in: query, schema: { type: string } }
+            - { name: $select, in: query, description: "Comma-separated fields.", schema: { type: string } }
+            - { name: $top, in: query, schema: { type: integer } }
+          responses: { "200": { description: ok } }
+        post:
+          operationId: msshared.messages.createDraft
+          summary: Create a draft in a shared mailbox.
+          parameters:
+            - { name: mailbox, in: path, required: true, description: "Address of the shared mailbox.", schema: { type: string } }
+          requestBody:
+            required: true
+            content: { application/json: { schema: { $ref: '#/components/schemas/Message' } } }
+          responses: { "201": { description: ok } }
+      /users/{mailbox}/messages/{messageId}:
+        get:
+          operationId: msshared.messages.get
+          summary: Read one message.
+          parameters:
+            - { name: mailbox, in: path, required: true, description: "Address of the shared mailbox.", schema: { type: string } }
+            - { name: messageId, in: path, required: true, schema: { type: string } }
+            - { name: $select, in: query, schema: { type: string } }
+            - { name: Prefer, in: header, schema: { type: string } }
+          responses: { "200": { description: ok } }
+        patch:
+          operationId: msshared.messages.update
+          summary: Mark read, flag, categorise, or edit a draft.
+          parameters:
+            - { name: mailbox, in: path, required: true, description: "Address of the shared mailbox.", schema: { type: string } }
+            - { name: messageId, in: path, required: true, schema: { type: string } }
+          requestBody:
+            required: true
+            content: { application/json: { schema: { $ref: '#/components/schemas/MessageUpdate' } } }
+          responses: { "200": { description: ok } }
+      /users/{mailbox}/messages/{messageId}/createReply:
+        post:
+          operationId: msshared.messages.createReply
+          summary: Create a draft reply.
+          parameters:
+            - { name: mailbox, in: path, required: true, description: "Address of the shared mailbox.", schema: { type: string } }
+            - { name: messageId, in: path, required: true, schema: { type: string } }
+          requestBody:
+            content: { application/json: { schema: { $ref: '#/components/schemas/Reply' } } }
+          responses: { "201": { description: ok } }
+      /users/{mailbox}/messages/{messageId}/createForward:
+        post:
+          operationId: msshared.messages.createForward
+          summary: Create a draft that forwards a message.
+          parameters:
+            - { name: mailbox, in: path, required: true, description: "Address of the shared mailbox.", schema: { type: string } }
+            - { name: messageId, in: path, required: true, schema: { type: string } }
+          requestBody:
+            required: true
+            content: { application/json: { schema: { $ref: '#/components/schemas/Forward' } } }
+          responses: { "201": { description: ok } }
+      /users/{mailbox}/messages/{messageId}/forward:
+        post:
+          operationId: msshared.messages.forward
+          summary: Forward a message right away.
+          parameters:
+            - { name: mailbox, in: path, required: true, description: "Address of the shared mailbox.", schema: { type: string } }
+            - { name: messageId, in: path, required: true, schema: { type: string } }
+          requestBody:
+            required: true
+            content: { application/json: { schema: { $ref: '#/components/schemas/Forward' } } }
+          responses: { "202": { description: ok } }
+      /users/{mailbox}/messages/{messageId}/send:
+        post:
+          operationId: msshared.messages.sendDraft
+          summary: Send a draft of the shared mailbox.
+          parameters:
+            - { name: mailbox, in: path, required: true, description: "Address of the shared mailbox.", schema: { type: string } }
+            - { name: messageId, in: path, required: true, schema: { type: string } }
+          responses: { "202": { description: ok } }
+      /users/{mailbox}/sendMail:
+        post:
+          operationId: msshared.messages.send
+          summary: Send a new message as or on behalf of the mailbox.
+          parameters:
+            - { name: mailbox, in: path, required: true, description: "Address of the shared mailbox.", schema: { type: string } }
+          requestBody:
+            required: true
+            content: { application/json: { schema: { $ref: '#/components/schemas/SendMail' } } }
+          responses: { "202": { description: ok } }
+    components:
+      schemas:
+        # Every request body names its fields.
+        Recipient:
+          type: object
+          properties:
+            emailAddress:
+              type: object
+              properties:
+                address: { type: string }
+                name: { type: string }
+              required: [address]
+          required: [emailAddress]
+        ItemBody:
+          type: object
+          properties:
+            contentType: { type: string, description: "Text or HTML." }
+            content: { type: string }
+          required: [contentType, content]
+        Message:
+          type: object
+          properties:
+            subject: { type: string }
+            body: { $ref: '#/components/schemas/ItemBody' }
+            toRecipients: { type: array, items: { $ref: '#/components/schemas/Recipient' } }
+            ccRecipients: { type: array, items: { $ref: '#/components/schemas/Recipient' } }
+            bccRecipients: { type: array, items: { $ref: '#/components/schemas/Recipient' } }
+            importance: { type: string, description: "low, normal or high." }
+            from: { $ref: '#/components/schemas/Recipient' }
+        SendMail:
+          type: object
+          properties:
+            message: { $ref: '#/components/schemas/Message' }
+            saveToSentItems: { type: boolean }
+          required: [message]
+        MessageUpdate:
+          type: object
+          description: "Pass only the fields to change."
+          properties:
+            isRead: { type: boolean }
+            flag:
+              type: object
+              properties:
+                flagStatus: { type: string, description: "notFlagged, flagged or complete." }
+              required: [flagStatus]
+            categories: { type: array, items: { type: string } }
+            subject: { type: string, description: "Drafts only." }
+            body: { $ref: '#/components/schemas/ItemBody' }
+            toRecipients: { type: array, description: "Drafts only.", items: { $ref: '#/components/schemas/Recipient' } }
+        NewMailFolder:
+          type: object
+          properties:
+            displayName: { type: string }
+          required: [displayName]
+        Reply:
+          type: object
+          properties:
+            comment: { type: string, description: "Text placed above the quoted message." }
+        Forward:
+          type: object
+          properties:
+            comment: { type: string }
+            toRecipients: { type: array, items: { $ref: '#/components/schemas/Recipient' } }
+          required: [toRecipients]
+promptHint: |
+  ## Shared mailboxes (Microsoft Graph)
+
+  For a mailbox other than the user's own; every call names it:
+  `msshared_rest__msshared_messages_list` with
+  `{"mailbox":"team@example.com","top":20,
+    "select":"id,subject,from,receivedDateTime,isRead,bodyPreview"}`.
+  The calls behave like the ones of the user's own mailbox.
+
+  - It works only for mailboxes the user was given access to in
+    Exchange; a refusal means that access is missing.
+  - Drafts: `_folders_listMessages` with `{"folderId":"drafts"}`.
+  - `_messages_send` takes `{"body":{"message":{…}}}`. To send as
+    someone else set `message.from`; that needs the matching Exchange
+    permission.
+  - Confirm with the user before anything is sent.

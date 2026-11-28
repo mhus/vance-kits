@@ -26,6 +26,9 @@ inputs:
       - { value: mail,     label: "Outlook mail (read, send, organise)", default: true }
       - { value: calendar, label: "Outlook calendar (events)",           default: true }
       - { value: files,    label: "OneDrive (search, read, upload)",     default: true }
+      - { value: people,   label: "People and contacts",                 default: false }
+      - { value: shared,   label: "Shared mailboxes",                    default: false }
+      - { value: rooms,    label: "Meeting rooms (needs administrator consent)", default: false }
 
   - name: directoryId
     type: string
@@ -73,15 +76,33 @@ derived:
       mail:
         - Mail.ReadWrite
         - Mail.Send
+        # Categories.
+        - MailboxSettings.Read
       calendar:
         - Calendars.ReadWrite
+        # Suggesting meeting times.
+        - Calendars.Read.Shared
+        # Time zone, working hours, categories.
+        - MailboxSettings.Read
       files:
         - Files.ReadWrite
+      people:
+        - User.ReadBasic.All
+        - People.Read
+        - Contacts.ReadWrite
+      shared:
+        - Mail.ReadWrite.Shared
+        - Mail.Send.Shared
+      rooms:
+        - Place.Read.All
 
 documents:
   - { path: _vance/server-tools/outlook_rest.yaml,    requires: mail }
   - { path: _vance/server-tools/mscalendar_rest.yaml, requires: calendar }
   - { path: _vance/server-tools/onedrive_rest.yaml,   requires: files }
+  - { path: _vance/server-tools/mscontacts_rest.yaml, requires: people }
+  - { path: _vance/server-tools/msshared_rest.yaml,   requires: shared }
+  - { path: _vance/server-tools/msrooms_rest.yaml,    requires: rooms }
 
 postInstall:
   kind: oauth-connect

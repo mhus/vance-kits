@@ -1,0 +1,134 @@
+# People and contacts via Microsoft Graph, with the user's own token.
+
+name: mscontacts_rest
+type: rest_api
+description: >
+  People and contacts via Microsoft Graph — the user's profile, colleagues, and the personal address book.
+enabled: true
+primary: false
+defaultDeferred: true
+labels:
+  - microsoft
+  - contacts
+  - people
+parameters:
+  baseUrl: "https://graph.microsoft.com/v1.0"
+  auth:
+    type: bearer
+    token: "{{secret:user:oauth.microsoft.access_token}}"
+  timeoutSeconds: 30
+  specInline: |
+    openapi: 3.0.1
+    info: { title: Microsoft people and contacts (Graph subset), version: "1.0" }
+    paths:
+      /me:
+        get:
+          operationId: mscontacts.me.get
+          summary: The profile of the connected user.
+          parameters:
+            - { name: $select, in: query, schema: { type: string } }
+          responses: { "200": { description: ok } }
+      /users/{userId}:
+        get:
+          operationId: mscontacts.users.get
+          summary: Profile of a person in the organisation.
+          parameters:
+            - { name: userId, in: path, required: true, description: "User id or sign-in name.", schema: { type: string } }
+            - { name: $select, in: query, schema: { type: string } }
+          responses: { "200": { description: ok } }
+      /me/people:
+        get:
+          operationId: mscontacts.people.search
+          summary: People relevant to the user, searchable by name or address.
+          parameters:
+            - { name: $search, in: query, description: "Search text in double quotes.", schema: { type: string } }
+            - { name: $select, in: query, schema: { type: string } }
+            - { name: $top, in: query, schema: { type: integer } }
+          responses: { "200": { description: ok } }
+      /me/contactFolders:
+        get:
+          operationId: mscontacts.folders.list
+          summary: List the contact folders.
+          parameters:
+            - { name: $top, in: query, schema: { type: integer } }
+          responses: { "200": { description: ok } }
+      /me/contactFolders/{folderId}/contacts:
+        get:
+          operationId: mscontacts.folders.listContacts
+          summary: Contacts of one folder.
+          parameters:
+            - { name: folderId, in: path, required: true, schema: { type: string } }
+            - { name: $select, in: query, description: "Comma-separated fields.", schema: { type: string } }
+            - { name: $top, in: query, schema: { type: integer } }
+          responses: { "200": { description: ok } }
+      /me/contacts:
+        get:
+          operationId: mscontacts.contacts.list
+          summary: List or filter the personal contacts.
+          parameters:
+            - { name: $filter, in: query, description: "e.g. startswith(displayName,'Ann')", schema: { type: string } }
+            - { name: $orderby, in: query, schema: { type: string } }
+            - { name: $skip, in: query, schema: { type: integer } }
+            - { name: $select, in: query, description: "Comma-separated fields.", schema: { type: string } }
+            - { name: $top, in: query, schema: { type: integer } }
+          responses: { "200": { description: ok } }
+        post:
+          operationId: mscontacts.contacts.create
+          summary: Create a contact.
+          requestBody:
+            required: true
+            content: { application/json: { schema: { $ref: '#/components/schemas/Contact' } } }
+          responses: { "201": { description: ok } }
+      /me/contacts/{contactId}:
+        get:
+          operationId: mscontacts.contacts.get
+          summary: Read one contact.
+          parameters:
+            - { name: contactId, in: path, required: true, schema: { type: string } }
+            - { name: $select, in: query, schema: { type: string } }
+          responses: { "200": { description: ok } }
+        patch:
+          operationId: mscontacts.contacts.update
+          summary: Change fields of a contact.
+          parameters:
+            - { name: contactId, in: path, required: true, schema: { type: string } }
+          requestBody:
+            required: true
+            content: { application/json: { schema: { $ref: '#/components/schemas/Contact' } } }
+          responses: { "200": { description: ok } }
+    components:
+      schemas:
+        # Every request body names its fields.
+        Contact:
+          type: object
+          description: "On an update pass only the fields to change."
+          properties:
+            givenName: { type: string }
+            surname: { type: string }
+            displayName: { type: string }
+            emailAddresses:
+              type: array
+              items:
+                type: object
+                properties:
+                  address: { type: string }
+                  name: { type: string }
+                required: [address]
+            businessPhones: { type: array, items: { type: string } }
+            mobilePhone: { type: string }
+            companyName: { type: string }
+            jobTitle: { type: string }
+            personalNotes: { type: string }
+promptHint: |
+  ## People and contacts (Microsoft Graph)
+
+  - Who am I: `mscontacts_rest__mscontacts_me_get`.
+  - Find a person (colleagues and contacts the user deals with):
+    `_people_search` with `{"search":"\"Anna\"","top":10}` — the
+    term carries its own double quotes.
+  - Profile of a colleague: `_users_get` with `{"userId":"<id or address>"}`.
+  - Address book: `_contacts_list` with
+    `{"filter":"startswith(displayName,'An')","select":"id,displayName,emailAddresses"}`.
+    Double every single quote inside filter text.
+  - `_contacts_create` / `_contacts_update`; lists such as
+    `emailAddresses` are replaced as a whole.
