@@ -54,7 +54,7 @@ parameters:
           summary: Create a draft.
           requestBody:
             required: true
-            content: { application/json: { schema: { type: object } } }
+            content: { application/json: { schema: { $ref: '#/components/schemas/Message' } } }
           responses: { "201": { description: created } }
       /me/mailFolders/{folderId}/messages:
         get:
@@ -84,7 +84,7 @@ parameters:
             - { name: messageId, in: path, required: true, schema: { type: string } }
           requestBody:
             required: true
-            content: { application/json: { schema: { type: object } } }
+            content: { application/json: { schema: { $ref: '#/components/schemas/MessageUpdate' } } }
           responses: { "200": { description: ok } }
       /me/messages/{messageId}/attachments:
         get:
@@ -102,7 +102,7 @@ parameters:
             - { name: messageId, in: path, required: true, schema: { type: string } }
           requestBody:
             required: true
-            content: { application/json: { schema: { type: object } } }
+            content: { application/json: { schema: { $ref: '#/components/schemas/Move' } } }
           responses: { "201": { description: moved } }
       /me/messages/{messageId}/createReply:
         post:
@@ -111,7 +111,7 @@ parameters:
           parameters:
             - { name: messageId, in: path, required: true, schema: { type: string } }
           requestBody:
-            content: { application/json: { schema: { type: object } } }
+            content: { application/json: { schema: { $ref: '#/components/schemas/Reply' } } }
           responses: { "201": { description: created } }
       /me/messages/{messageId}/send:
         post:
@@ -126,8 +126,69 @@ parameters:
           summary: Send a new message.
           requestBody:
             required: true
-            content: { application/json: { schema: { type: object } } }
+            content: { application/json: { schema: { $ref: '#/components/schemas/SendMail' } } }
           responses: { "202": { description: accepted } }
+    components:
+      schemas:
+        # Every request body names its fields: an object without fields reaches the model as one it
+        # fills with {}.
+        Recipient:
+          type: object
+          properties:
+            emailAddress:
+              type: object
+              properties:
+                address: { type: string }
+                name: { type: string }
+              required: [address]
+          required: [emailAddress]
+        ItemBody:
+          type: object
+          properties:
+            contentType: { type: string, description: "Text or HTML." }
+            content: { type: string }
+          required: [contentType, content]
+        Message:
+          type: object
+          properties:
+            subject: { type: string }
+            body: { $ref: '#/components/schemas/ItemBody' }
+            toRecipients: { type: array, items: { $ref: '#/components/schemas/Recipient' } }
+            ccRecipients: { type: array, items: { $ref: '#/components/schemas/Recipient' } }
+            bccRecipients: { type: array, items: { $ref: '#/components/schemas/Recipient' } }
+            importance: { type: string, description: "low, normal or high." }
+        SendMail:
+          type: object
+          properties:
+            message: { $ref: '#/components/schemas/Message' }
+            saveToSentItems: { type: boolean }
+          required: [message]
+        MessageUpdate:
+          type: object
+          description: "Pass only the fields to change."
+          properties:
+            isRead: { type: boolean }
+            flag:
+              type: object
+              properties:
+                flagStatus: { type: string, description: "notFlagged, flagged or complete." }
+              required: [flagStatus]
+            categories: { type: array, items: { type: string } }
+            importance: { type: string, description: "low, normal or high." }
+            subject: { type: string, description: "Drafts only." }
+            body: { $ref: '#/components/schemas/ItemBody' }
+            toRecipients: { type: array, description: "Drafts only.", items: { $ref: '#/components/schemas/Recipient' } }
+            ccRecipients: { type: array, description: "Drafts only.", items: { $ref: '#/components/schemas/Recipient' } }
+            bccRecipients: { type: array, description: "Drafts only.", items: { $ref: '#/components/schemas/Recipient' } }
+        Move:
+          type: object
+          properties:
+            destinationId: { type: string, description: "Folder id or inbox, drafts, sentitems, archive, deleteditems, junkemail." }
+          required: [destinationId]
+        Reply:
+          type: object
+          properties:
+            comment: { type: string, description: "Text placed above the quoted message." }
 promptHint: |
   ## Outlook mail (Microsoft Graph)
 

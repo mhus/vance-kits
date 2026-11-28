@@ -54,7 +54,7 @@ parameters:
             - { name: itemId, in: path, required: true, description: "Parent folder id, or root.", schema: { type: string } }
           requestBody:
             required: true
-            content: { application/json: { schema: { type: object } } }
+            content: { application/json: { schema: { $ref: '#/components/schemas/NewFolder' } } }
           responses: { "201": { description: created } }
       /me/drive/root/search(q='{query}'):
         get:
@@ -81,7 +81,7 @@ parameters:
             - { name: itemId, in: path, required: true, schema: { type: string } }
           requestBody:
             required: true
-            content: { application/json: { schema: { type: object } } }
+            content: { application/json: { schema: { $ref: '#/components/schemas/ItemUpdate' } } }
           responses: { "200": { description: ok } }
       /me/drive/items/{parentId}:/{fileName}:/content:
         put:
@@ -102,8 +102,35 @@ parameters:
             - { name: itemId, in: path, required: true, schema: { type: string } }
           requestBody:
             required: true
-            content: { application/json: { schema: { type: object } } }
+            content: { application/json: { schema: { $ref: '#/components/schemas/Link' } } }
           responses: { "201": { description: created } }
+    components:
+      schemas:
+        # Every request body names its fields: an object without fields reaches the model as one it
+        # fills with {}.
+        NewFolder:
+          type: object
+          properties:
+            name: { type: string }
+            folder: { type: object, description: "Always the empty object {}; it marks the item as a folder." }
+          required: [name, folder]
+        ItemUpdate:
+          type: object
+          description: "Pass only the fields to change."
+          properties:
+            name: { type: string }
+            parentReference:
+              type: object
+              properties:
+                id: { type: string, description: "Id of the new parent folder." }
+              required: [id]
+        Link:
+          type: object
+          properties:
+            type: { type: string, description: "view or edit." }
+            scope: { type: string, description: "organization or anonymous." }
+            expirationDateTime: { type: string }
+          required: [type]
 promptHint: |
   ## OneDrive (Microsoft Graph)
 

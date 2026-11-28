@@ -60,7 +60,7 @@ parameters:
           summary: Create an event in the default calendar.
           requestBody:
             required: true
-            content: { application/json: { schema: { type: object } } }
+            content: { application/json: { schema: { $ref: '#/components/schemas/Event' } } }
           responses: { "201": { description: created } }
       /me/events/{eventId}:
         get:
@@ -78,7 +78,7 @@ parameters:
             - { name: eventId, in: path, required: true, schema: { type: string } }
           requestBody:
             required: true
-            content: { application/json: { schema: { type: object } } }
+            content: { application/json: { schema: { $ref: '#/components/schemas/Event' } } }
           responses: { "200": { description: ok } }
         delete:
           operationId: calendar.events.delete
@@ -92,8 +92,59 @@ parameters:
           summary: Free and busy times of people or rooms (work or school accounts).
           requestBody:
             required: true
-            content: { application/json: { schema: { type: object } } }
+            content: { application/json: { schema: { $ref: '#/components/schemas/Schedule' } } }
           responses: { "200": { description: ok } }
+    components:
+      schemas:
+        # Every request body names its fields: an object without fields reaches the model as one it
+        # fills with {}.
+        DateTimeZone:
+          type: object
+          properties:
+            dateTime: { type: string, description: "Local time without offset, e.g. 2026-05-21T12:00:00." }
+            timeZone: { type: string, description: "e.g. Europe/Berlin or UTC." }
+          required: [dateTime, timeZone]
+        Attendee:
+          type: object
+          properties:
+            emailAddress:
+              type: object
+              properties:
+                address: { type: string }
+                name: { type: string }
+              required: [address]
+            type: { type: string, description: "required, optional or resource." }
+          required: [emailAddress]
+        Event:
+          type: object
+          properties:
+            subject: { type: string }
+            body:
+              type: object
+              properties:
+                contentType: { type: string, description: "Text or HTML." }
+                content: { type: string }
+              required: [contentType, content]
+            start: { $ref: '#/components/schemas/DateTimeZone' }
+            end: { $ref: '#/components/schemas/DateTimeZone' }
+            location:
+              type: object
+              properties:
+                displayName: { type: string }
+            attendees: { type: array, items: { $ref: '#/components/schemas/Attendee' } }
+            isAllDay: { type: boolean }
+            isOnlineMeeting: { type: boolean }
+            reminderMinutesBeforeStart: { type: integer }
+            showAs: { type: string, description: "free, tentative, busy, oof or workingElsewhere." }
+            categories: { type: array, items: { type: string } }
+        Schedule:
+          type: object
+          properties:
+            schedules: { type: array, description: "Mail addresses of people or rooms.", items: { type: string } }
+            startTime: { $ref: '#/components/schemas/DateTimeZone' }
+            endTime: { $ref: '#/components/schemas/DateTimeZone' }
+            availabilityViewInterval: { type: integer, description: "Minutes per slot." }
+          required: [schedules, startTime, endTime]
 promptHint: |
   ## Outlook calendar (Microsoft Graph)
 
