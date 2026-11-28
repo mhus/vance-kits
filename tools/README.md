@@ -37,6 +37,7 @@ Apply-time invariants:
 - PASSWORD inputs MUST have `target.kind: setting` — secrets never flow into inline documents
 - PASSWORD inputs are structurally excluded from the `.applied.yaml` audit blob (see `<project>/_vance/tool-templates/<name>.applied.yaml`)
 - Re-apply overwrites the applied-state document; no history
+- Re-apply deletes the overlay documents the previous apply installed for features that are no longer selected (a document an installed kit owns, or a locked one, is kept and reported)
 
 ## Bootstrap the catalog in a tenant
 
