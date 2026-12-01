@@ -29,6 +29,8 @@ parameters:
             - { name: mailbox, in: path, required: true, description: "Address of the shared mailbox.", schema: { type: string } }
             - { name: $filter, in: query, schema: { type: string } }
             - { name: $top, in: query, schema: { type: integer } }
+            - { name: $skip, in: query, schema: { type: integer } }
+            - { name: $skiptoken, in: query, description: "The $skiptoken value of @odata.nextLink.", schema: { type: string } }
           responses: { "200": { description: ok } }
         post:
           operationId: msshared.folders.create
@@ -50,6 +52,8 @@ parameters:
             - { name: $orderby, in: query, schema: { type: string } }
             - { name: $select, in: query, description: "Comma-separated fields.", schema: { type: string } }
             - { name: $top, in: query, schema: { type: integer } }
+            - { name: $skip, in: query, schema: { type: integer } }
+            - { name: $skiptoken, in: query, description: "The $skiptoken value of @odata.nextLink.", schema: { type: string } }
           responses: { "200": { description: ok } }
       /users/{mailbox}/messages:
         get:
@@ -62,6 +66,8 @@ parameters:
             - { name: $orderby, in: query, schema: { type: string } }
             - { name: $select, in: query, description: "Comma-separated fields.", schema: { type: string } }
             - { name: $top, in: query, schema: { type: integer } }
+            - { name: $skip, in: query, schema: { type: integer } }
+            - { name: $skiptoken, in: query, description: "The $skiptoken value of @odata.nextLink.", schema: { type: string } }
           responses: { "200": { description: ok } }
         post:
           operationId: msshared.messages.createDraft
@@ -92,6 +98,26 @@ parameters:
             required: true
             content: { application/json: { schema: { $ref: '#/components/schemas/MessageUpdate' } } }
           responses: { "200": { description: ok } }
+      /users/{mailbox}/messages/{messageId}/attachments:
+        get:
+          operationId: msshared.messages.listAttachments
+          summary: List the attachments of a message.
+          parameters:
+            - { name: mailbox, in: path, required: true, description: "Address of the shared mailbox.", schema: { type: string } }
+            - { name: messageId, in: path, required: true, schema: { type: string } }
+            - { name: $select, in: query, description: "Use name,contentType,size to leave out the content.", schema: { type: string } }
+          responses: { "200": { description: ok } }
+      /users/{mailbox}/messages/{messageId}/move:
+        post:
+          operationId: msshared.messages.move
+          summary: Move a message to another folder of the shared mailbox (deleteditems is the trash).
+          parameters:
+            - { name: mailbox, in: path, required: true, description: "Address of the shared mailbox.", schema: { type: string } }
+            - { name: messageId, in: path, required: true, schema: { type: string } }
+          requestBody:
+            required: true
+            content: { application/json: { schema: { $ref: '#/components/schemas/Move' } } }
+          responses: { "201": { description: moved } }
       /users/{mailbox}/messages/{messageId}/createReply:
         post:
           operationId: msshared.messages.createReply
@@ -196,6 +222,11 @@ parameters:
           properties:
             displayName: { type: string }
           required: [displayName]
+        Move:
+          type: object
+          properties:
+            destinationId: { type: string, description: "Folder id or inbox, drafts, sentitems, archive, deleteditems, junkemail." }
+          required: [destinationId]
         Reply:
           type: object
           properties:
@@ -218,6 +249,8 @@ promptHint: |
   - It works only for mailboxes the user was given access to in
     Exchange; a refusal means that access is missing.
   - Drafts: `_folders_listMessages` with `{"folderId":"drafts"}`.
+  - Organise with `_messages_update` and `_messages_move`
+    (`{"body":{"destinationId":"archive"}}`).
   - `_messages_send` takes `{"body":{"message":{…}}}`. To send as
     someone else set `message.from`; that needs the matching Exchange
     permission.

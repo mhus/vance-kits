@@ -60,6 +60,8 @@ parameters:
             - { name: folderId, in: path, required: true, schema: { type: string } }
             - { name: $select, in: query, description: "Comma-separated fields.", schema: { type: string } }
             - { name: $top, in: query, schema: { type: integer } }
+            - { name: $skip, in: query, schema: { type: integer } }
+            - { name: $skiptoken, in: query, description: "The $skiptoken value of @odata.nextLink.", schema: { type: string } }
           responses: { "200": { description: ok } }
       /me/contacts:
         get:

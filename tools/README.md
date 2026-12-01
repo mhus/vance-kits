@@ -37,8 +37,8 @@ Apply-time invariants:
 - PASSWORD inputs MUST have `target.kind: setting` — secrets never flow into inline documents
 - PASSWORD inputs are structurally excluded from the `.applied.yaml` audit blob (see `<project>/_vance/tool-templates/<name>.applied.yaml`)
 - Re-apply overwrites the applied-state document; no history
-- A re-apply by a person may leave a stored password empty to keep it, as long as the string, integer and select inputs are unchanged; the agent tool always needs it
-- Re-apply deletes the overlay documents the previous apply installed for features that are no longer selected (a document an installed kit owns, or a locked one, is kept and reported)
+- A re-apply by a person may leave a stored password empty to keep it, as long as the template source, every input except passwords and multi-selects, and the stored setting are unchanged. The agent tool cannot replace a stored password at all
+- Re-apply moves the overlay documents the previous apply installed for features that are no longer selected to the trash. A document that was edited since, is locked, or belongs to an installed kit is kept and reported. Leaving a multi-select out keeps its previous selection
 
 ## Bootstrap the catalog in a tenant
 

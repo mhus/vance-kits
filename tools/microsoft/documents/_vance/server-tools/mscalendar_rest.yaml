@@ -53,6 +53,8 @@ parameters:
             - { name: $select, in: query, schema: { type: string } }
             - { name: $top, in: query, schema: { type: integer } }
             - { name: Prefer, in: header, schema: { type: string } }
+            - { name: $skip, in: query, schema: { type: integer } }
+            - { name: $skiptoken, in: query, description: "The $skiptoken value of @odata.nextLink.", schema: { type: string } }
           responses: { "200": { description: ok } }
       /me/events:
         post:
@@ -97,6 +99,8 @@ parameters:
             - { name: $select, in: query, schema: { type: string } }
             - { name: $top, in: query, schema: { type: integer } }
             - { name: Prefer, in: header, schema: { type: string } }
+            - { name: $skip, in: query, schema: { type: integer } }
+            - { name: $skiptoken, in: query, description: "The $skiptoken value of @odata.nextLink.", schema: { type: string } }
           responses: { "200": { description: ok } }
       /me/events/{eventId}/attachments:
         get:

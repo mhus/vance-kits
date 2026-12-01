@@ -28,6 +28,8 @@ parameters:
           parameters:
             - { name: $top, in: query, schema: { type: integer } }
             - { name: $filter, in: query, schema: { type: string } }
+            - { name: $skip, in: query, schema: { type: integer } }
+            - { name: $skiptoken, in: query, description: "The $skiptoken value of @odata.nextLink.", schema: { type: string } }
           responses: { "200": { description: ok } }
       /places/microsoft.graph.roomList:
         get:
@@ -45,6 +47,7 @@ promptHint: |
   ## Meeting rooms (Microsoft Graph)
 
   `msrooms_rest__msrooms_rooms_list` names the rooms with their
-  address. Whether a room is free:
-  `mscalendar_rest__calendar_schedule_get` with the room addresses.
-  Book a room by adding it to an event as attendee of type `resource`.
+  address. With the Outlook calendar tools connected as well:
+  free or busy comes from their schedule query
+  (`calendar_schedule_get`, pass the room addresses), and a room is
+  booked by adding it to an event as attendee of type `resource`.
