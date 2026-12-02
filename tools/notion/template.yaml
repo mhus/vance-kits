@@ -2,8 +2,10 @@ name: notion
 title: "Notion"
 description: |
   Connect Vance to Notion. Each user signs in with their own Notion account
-  and decides at Notion's consent screen which pages and databases Vance may
-  see; search, reading and writing then work on exactly those.
+  and picks a workspace on Notion's consent screen. Vance then works in that
+  workspace with the same access the user has — Notion MCP has no per-page
+  sharing, so search, reading and writing reach everything the user can
+  reach, writing included.
 
   Nothing has to be registered at Notion and there is nothing to enter —
   apply the template, then every user clicks "Connect" next to Notion in
@@ -17,6 +19,6 @@ postInstall:
   kind: notice
   message: >
     Final step: every user opens Connected Accounts in the Web-UI and clicks
-    "Connect" next to Notion. On Notion's consent screen they choose the pages
-    to share — a search that finds nothing usually means the page was not
-    shared with the connection.
+    "Connect" next to Notion, then picks a workspace on Notion's consent
+    screen. Vance acts with the user's own Notion access, so it can read and
+    change everything that user can. Use a separate Notion workspace to limit that.

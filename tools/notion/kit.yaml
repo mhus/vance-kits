@@ -2,8 +2,9 @@ name: tools-notion
 description: |
   Notion integration through Notion's hosted MCP server
   (https://mcp.notion.com/mcp), signed in with OAuth. Every user connects
-  their own Notion account; the tools search, read and write the pages and
-  databases that user shared with the connection.
+  their own Notion account; the tools search, read and write whatever that
+  user can reach in the workspace picked at login (Notion MCP has no per-page
+  sharing).
 
   No OAuth app has to be registered at Notion: the brain registers itself
   with Notion's authorization server on the first login (dynamic client
