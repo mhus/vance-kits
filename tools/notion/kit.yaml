@@ -1,0 +1,22 @@
+name: tools-notion
+description: |
+  Notion integration through Notion's hosted MCP server
+  (https://mcp.notion.com/mcp), signed in with OAuth. Every user connects
+  their own Notion account; the tools search, read and write the pages and
+  databases that user shared with the connection.
+
+  No OAuth app has to be registered at Notion: the brain registers itself
+  with Notion's authorization server on the first login (dynamic client
+  registration), so the template has no inputs.
+
+  After apply:
+
+    documents/_vance/server-tools/notion.yaml  — mcp_server with auth.type oauth,
+                                                  one account per user
+
+  The provider entry in the tenant's OAuth configuration is written by the
+  brain on the first "Connect" in Connected Accounts, not by this kit.
+
+version: "1.0"
+artifact: true
+hasEncryptedSecrets: false

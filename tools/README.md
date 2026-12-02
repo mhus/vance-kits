@@ -18,6 +18,7 @@ Currently included:
 | `slack/` | Slack Web API via OAuth 2.0 v2 + user-token. Multi-select feature picker (messaging/channels/users/files/search/reactions). |
 | `google/` | Google Workspace via OAuth 2.0 (3LO). Tier 1: Gmail + Calendar + Drive (planned Tier 2: Docs/Sheets/Tasks/Contacts — see `planning/google-workspace-tools.md`). |
 | `microsoft/` | Microsoft 365 via OAuth 2.0 (Entra ID) + Graph. Outlook mail + calendar + OneDrive. |
+| `notion/` | Notion via its hosted MCP server, per-user OAuth login (no app registration, no inputs). Listed in Connected Accounts through the tenant's `mcp_server` tool. |
 
 ## Template DSL — what `template.yaml` can carry
 

@@ -1,0 +1,22 @@
+# Notion's hosted MCP server, signed in with OAuth.
+#
+# loginScope user: every user connects their own Notion account. The brain
+# discovers Notion's authorization server and registers itself on the first
+# login — no client id or secret is configured here. The login is started
+# from Connected Accounts, where the tool is listed next to the other
+# providers.
+
+name: notion
+type: mcp_server
+description: "Notion"
+enabled: true
+primary: false
+defaultDeferred: false
+labels:
+  - notion
+parameters:
+  transport: http
+  url: "https://mcp.notion.com/mcp"
+  auth:
+    type: oauth
+    loginScope: user
