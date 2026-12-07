@@ -23,6 +23,20 @@ parameters:
   auth:
     type: bearer
     token: "{{secret:user:oauth.microsoft.access_token}}"
+  # Scopes each operation needs — any one suffices. The brain hides an operation whose
+  # scopes the user did not grant (e.g. a read-only connection) and refuses a direct call.
+  # Microsoft Graph permission reference, least privileged first.
+  requiredScopes:
+    "onedrive.drives.list": [Files.Read, Files.ReadWrite]
+    "onedrive.folders.getByPath": [Files.Read, Files.ReadWrite]
+    "onedrive.root.list": [Files.Read, Files.ReadWrite]
+    "onedrive.folders.list": [Files.Read, Files.ReadWrite]
+    "onedrive.folders.create": [Files.ReadWrite]
+    "onedrive.items.search": [Files.Read, Files.ReadWrite]
+    "onedrive.items.get": [Files.Read, Files.ReadWrite]
+    "onedrive.items.update": [Files.ReadWrite]
+    "onedrive.files.upload": [Files.ReadWrite]
+    "onedrive.items.createLink": [Files.ReadWrite]
   timeoutSeconds: 60
   specInline: |
     openapi: 3.0.1

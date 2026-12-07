@@ -37,6 +37,32 @@ parameters:
     - "calendar.events.quickAdd"
     # ─── freebusy: availability check
     - "calendar.freebusy.query"
+  # Scopes each operation needs — any one suffices. The brain hides an operation whose
+  # scopes the user did not grant (e.g. a read-only connection) and refuses a direct call.
+  # Taken from the spec's security block, limited to the scopes this kit can request.
+  requiredScopes:
+    "calendar.calendarList.list":
+      - "https://www.googleapis.com/auth/calendar"
+      - "https://www.googleapis.com/auth/calendar.readonly"
+    "calendar.events.list":
+      - "https://www.googleapis.com/auth/calendar"
+      - "https://www.googleapis.com/auth/calendar.readonly"
+    "calendar.events.get":
+      - "https://www.googleapis.com/auth/calendar"
+      - "https://www.googleapis.com/auth/calendar.readonly"
+    "calendar.events.insert":
+      - "https://www.googleapis.com/auth/calendar"
+    "calendar.events.update":
+      - "https://www.googleapis.com/auth/calendar"
+    "calendar.events.patch":
+      - "https://www.googleapis.com/auth/calendar"
+    "calendar.events.delete":
+      - "https://www.googleapis.com/auth/calendar"
+    "calendar.events.quickAdd":
+      - "https://www.googleapis.com/auth/calendar"
+    "calendar.freebusy.query":
+      - "https://www.googleapis.com/auth/calendar"
+      - "https://www.googleapis.com/auth/calendar.readonly"
   timeoutSeconds: 30
 promptHint: |
   ## Google Calendar (Web API)

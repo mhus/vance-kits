@@ -17,18 +17,33 @@ inputs:
     type: multiselect
     label: "Microsoft 365 surfaces"
     help: >
-      Pick at least one. Each feature adds its permissions and the matching
-      REST tool pack. Re-apply this template later to add or remove —
-      connect again in Connected Accounts afterwards, so the new
-      permissions are granted.
+      Pick at least one. Each surface installs its REST tool pack and
+      appears as a choice in the connect dialog. Re-apply this template
+      later to add or remove surfaces; users reconnect in Connected
+      Accounts to grant the new permissions.
     required: true
     choices:
-      - { value: mail,     label: "Outlook mail (read, send, organise)", default: true }
-      - { value: calendar, label: "Outlook calendar (events)",           default: true }
-      - { value: files,    label: "OneDrive (search, read, upload)",     default: true }
-      - { value: people,   label: "People and contacts",                 default: false }
-      - { value: shared,   label: "Shared mailboxes",                    default: false }
+      - { value: mail,     label: "Outlook mail",               default: true }
+      - { value: calendar, label: "Outlook calendar",           default: true }
+      - { value: files,    label: "OneDrive",                   default: true }
+      - { value: people,   label: "People and contacts",        default: false }
+      - { value: shared,   label: "Shared mailboxes",           default: false }
       - { value: rooms,    label: "Meeting rooms (needs administrator consent)", default: false }
+
+  - name: maxAccess
+    type: select
+    label: "Most access a user may grant"
+    help: >
+      "read" — users can only connect read-only; the write tools (send
+      mail, change events, upload files) stay hidden. "write" — users
+      choose read-only or read and write when connecting. Microsoft keeps
+      a consent once given: going back to read-only needs the user to
+      revoke the app at myapps.microsoft.com first.
+    required: true
+    default: write
+    choices:
+      - { value: read,  label: "Read only" }
+      - { value: write, label: "Read and write" }
 
   - name: directoryId
     type: string
@@ -60,42 +75,6 @@ inputs:
       project: _tenant
       key: oauth.microsoft.client_secret
 
-derived:
-  - name: oauth_scopes
-    kind: union
-    from: features
-    base:
-      - openid
-      - email
-      - profile
-      # Without offline_access there is no refresh token and the login
-      # ends with the first access token.
-      - offline_access
-      - User.Read
-    perChoice:
-      mail:
-        - Mail.ReadWrite
-        - Mail.Send
-        # Categories.
-        - MailboxSettings.Read
-      calendar:
-        - Calendars.ReadWrite
-        # Suggesting meeting times.
-        - Calendars.Read.Shared
-        # Time zone, working hours, categories.
-        - MailboxSettings.Read
-      files:
-        - Files.ReadWrite
-      people:
-        - User.ReadBasic.All
-        - People.Read
-        - Contacts.ReadWrite
-      shared:
-        - Mail.ReadWrite.Shared
-        - Mail.Send.Shared
-      rooms:
-        - Place.Read.All
-
 documents:
   - { path: _vance/server-tools/outlook_rest.yaml,    requires: mail }
   - { path: _vance/server-tools/mscalendar_rest.yaml, requires: calendar }
@@ -109,5 +88,6 @@ postInstall:
   provider: microsoft
   message: >
     Final step: open Connected Accounts in the Web-UI and click "Connect"
-    next to microsoft. The Outlook, calendar and OneDrive tools become
-    callable from your chat sessions immediately afterwards.
+    next to microsoft. Choose the access per surface, then sign in at
+    Microsoft. The tools of the surfaces you granted become callable from
+    your chat sessions immediately afterwards.

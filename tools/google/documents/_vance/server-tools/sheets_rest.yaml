@@ -1,0 +1,119 @@
+# Google Sheets Web API pack.
+#
+# Conditionally installed: only present when `sheets` is in the
+# template's features selection — see template.yaml#documents.
+#
+# Auth: Bearer token from user-settings oauth.google.access_token.
+# Access level per user: `read` (spreadsheets.readonly) offers the
+# read operations, `write` (spreadsheets) all of them — see
+# requiredScopes. drive.file (Drive level `write`) also covers them, but
+# only for files Vance created; Google answers 403 for any other file.
+
+name: sheets_rest
+type: rest_api
+description: >
+  Google Sheets via REST — read cell ranges, write and append rows,
+  create spreadsheets, change their structure (add sheets, format).
+enabled: true
+primary: false
+defaultDeferred: false
+labels:
+  - sheets
+  - google
+parameters:
+  specUrl: "https://api.apis.guru/v2/specs/googleapis.com/sheets/v4/openapi.json"
+  baseUrl: "https://sheets.googleapis.com"
+  auth:
+    type: bearer
+    token: "{{secret:user:oauth.google.access_token}}"
+  include:
+    # ─── read
+    - "sheets.spreadsheets.get"
+    - "sheets.spreadsheets.values.get"
+    - "sheets.spreadsheets.values.batchGet"
+    # ─── write cells
+    - "sheets.spreadsheets.values.update"
+    - "sheets.spreadsheets.values.append"
+    - "sheets.spreadsheets.values.clear"
+    # ─── create / structure
+    - "sheets.spreadsheets.create"
+    - "sheets.spreadsheets.batchUpdate"
+  # Scopes each operation needs — any one suffices. The brain hides an operation whose
+  # scopes the user did not grant (e.g. a read-only connection) and refuses a direct call.
+  # Taken from the spec's security block, limited to the scopes this kit can request.
+  requiredScopes:
+    "sheets.spreadsheets.get":
+      - "https://www.googleapis.com/auth/drive.file"
+      - "https://www.googleapis.com/auth/spreadsheets"
+      - "https://www.googleapis.com/auth/spreadsheets.readonly"
+    "sheets.spreadsheets.values.get":
+      - "https://www.googleapis.com/auth/drive.file"
+      - "https://www.googleapis.com/auth/spreadsheets"
+      - "https://www.googleapis.com/auth/spreadsheets.readonly"
+    "sheets.spreadsheets.values.batchGet":
+      - "https://www.googleapis.com/auth/drive.file"
+      - "https://www.googleapis.com/auth/spreadsheets"
+      - "https://www.googleapis.com/auth/spreadsheets.readonly"
+    "sheets.spreadsheets.values.update":
+      - "https://www.googleapis.com/auth/drive.file"
+      - "https://www.googleapis.com/auth/spreadsheets"
+    "sheets.spreadsheets.values.append":
+      - "https://www.googleapis.com/auth/drive.file"
+      - "https://www.googleapis.com/auth/spreadsheets"
+    "sheets.spreadsheets.values.clear":
+      - "https://www.googleapis.com/auth/drive.file"
+      - "https://www.googleapis.com/auth/spreadsheets"
+    "sheets.spreadsheets.create":
+      - "https://www.googleapis.com/auth/drive.file"
+      - "https://www.googleapis.com/auth/spreadsheets"
+    "sheets.spreadsheets.batchUpdate":
+      - "https://www.googleapis.com/auth/drive.file"
+      - "https://www.googleapis.com/auth/spreadsheets"
+  timeoutSeconds: 30
+promptHint: |
+  ## Google Sheets (Web API)
+
+  Find a spreadsheet with `drive_rest__drive_files_list`
+  (`q: "mimeType = 'application/vnd.google-apps.spreadsheet' and name contains '…'"`)
+  if Drive is connected; the id is also the part after `/d/` in a
+  docs.google.com URL.
+
+  Ranges use A1 notation with the sheet name: `Sheet1!A1:C10`, quoted
+  when the name has spaces: `'Q3 numbers'!A:D`. A bare sheet name means
+  the whole sheet.
+
+  Read:
+  - `sheets_rest__sheets_spreadsheets_get` — `{"spreadsheetId":"<id>",
+    "fields":"properties.title,sheets.properties(sheetId,title,gridProperties)"}`.
+    Lists the sheets. Always set `fields` — without it the answer holds
+    the whole grid.
+  - `sheets_rest__sheets_spreadsheets_values_get` —
+    `{"spreadsheetId":"<id>","range":"Sheet1!A1:D20"}` → `values` as rows.
+  - `sheets_rest__sheets_spreadsheets_values_batchGet` — several ranges:
+    `{"spreadsheetId":"<id>","ranges":["Sheet1!A1:B5","Sheet2!A:A"]}`.
+
+  Write:
+  - `sheets_rest__sheets_spreadsheets_values_update` —
+    `{"spreadsheetId":"<id>","range":"Sheet1!A2:C2","valueInputOption":"USER_ENTERED",
+      "body":{"values":[["2026-12-07","Lunch",12.5]]}}`.
+    `USER_ENTERED` parses like typing (formulas, dates); `RAW` stores as is.
+  - `sheets_rest__sheets_spreadsheets_values_append` — adds rows after the
+    last filled row of the range: same shape, `range` is the table
+    (`Sheet1!A:C`), optionally `"insertDataOption":"INSERT_ROWS"`.
+  - `sheets_rest__sheets_spreadsheets_values_clear` —
+    `{"spreadsheetId":"<id>","range":"Sheet1!A2:C100"}`.
+
+  Create / structure:
+  - `sheets_rest__sheets_spreadsheets_create` —
+    `{"body":{"properties":{"title":"<title>"},"sheets":[{"properties":{"title":"Data"}}]}}`.
+  - `sheets_rest__sheets_spreadsheets_batchUpdate` —
+    `{"spreadsheetId":"<id>","body":{"requests":[{"addSheet":{"properties":{"title":"New"}}}]}}`.
+    Other requests: `deleteSheet`, `updateSheetProperties`, `repeatCell`
+    (formatting), `autoResizeDimensions`. Sheets are addressed by
+    numeric `sheetId` here, not by name — read it from spreadsheets.get.
+
+  Pitfalls:
+  - 403: the connection is read-only, or (with Drive access only) the
+    file was not created by Vance.
+  - Empty trailing cells are left out of `values`; rows can be shorter
+    than the range.

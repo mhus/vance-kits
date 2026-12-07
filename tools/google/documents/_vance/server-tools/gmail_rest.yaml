@@ -1,9 +1,9 @@
 # Gmail Web API pack — works with the user's OAuth 2.0 user-token.
 #
 # Requires the sibling `_vance/oauth/google.yaml` provider and the user to
-# have completed the Connect flow with the `gmail.modify` scope (set
-# by the template's derived oauth_scopes when feature `mail` is
-# selected).
+# have connected with the `mail` option: level `read` (gmail.readonly)
+# offers the read operations, level `write` (gmail.modify) all of them —
+# see requiredScopes below.
 #
 # Conditionally installed: only present when `mail` is in the template's
 # features selection — see template.yaml#documents.
@@ -62,6 +62,41 @@ parameters:
   labelOverrides:
     # The list endpoints are GET — already read-only.  Keep this
     # block as documentation for future read-only POSTs.
+  # Scopes each operation needs — any one suffices. The brain hides an operation whose
+  # scopes the user did not grant (e.g. a read-only connection) and refuses a direct call.
+  # Taken from the spec's security block, limited to the scopes this kit can request.
+  requiredScopes:
+    "gmail.users.messages.list":
+      - "https://www.googleapis.com/auth/gmail.modify"
+      - "https://www.googleapis.com/auth/gmail.readonly"
+    "gmail.users.messages.get":
+      - "https://www.googleapis.com/auth/gmail.modify"
+      - "https://www.googleapis.com/auth/gmail.readonly"
+    "gmail.users.messages.send":
+      - "https://www.googleapis.com/auth/gmail.modify"
+    "gmail.users.messages.modify":
+      - "https://www.googleapis.com/auth/gmail.modify"
+    "gmail.users.messages.trash":
+      - "https://www.googleapis.com/auth/gmail.modify"
+    "gmail.users.messages.untrash":
+      - "https://www.googleapis.com/auth/gmail.modify"
+    "gmail.users.messages.batchModify":
+      - "https://www.googleapis.com/auth/gmail.modify"
+    "gmail.users.threads.list":
+      - "https://www.googleapis.com/auth/gmail.modify"
+      - "https://www.googleapis.com/auth/gmail.readonly"
+    "gmail.users.threads.get":
+      - "https://www.googleapis.com/auth/gmail.modify"
+      - "https://www.googleapis.com/auth/gmail.readonly"
+    "gmail.users.threads.modify":
+      - "https://www.googleapis.com/auth/gmail.modify"
+    "gmail.users.threads.trash":
+      - "https://www.googleapis.com/auth/gmail.modify"
+    "gmail.users.drafts.create":
+      - "https://www.googleapis.com/auth/gmail.modify"
+    "gmail.users.labels.list":
+      - "https://www.googleapis.com/auth/gmail.modify"
+      - "https://www.googleapis.com/auth/gmail.readonly"
   timeoutSeconds: 30
 promptHint: |
   ## Gmail (Web API)

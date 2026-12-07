@@ -16,7 +16,7 @@ Currently included:
 | `smtp-sender/` | Outbound SMTP (user + app-password) |
 | `foot-daemon/` | Register a remote foot daemon as a project-scoped tool provider (shell exec + FS on the daemon's host). The daemon process runs separately. |
 | `slack/` | Slack Web API via OAuth 2.0 v2 + user-token. Multi-select feature picker (messaging/channels/users/files/search/reactions). |
-| `google/` | Google Workspace via OAuth 2.0 (3LO). Tier 1: Gmail + Calendar + Drive (planned Tier 2: Docs/Sheets/Tasks/Contacts — see `planning/google-workspace-tools.md`). |
+| `google/` | Google Workspace via OAuth 2.0 (3LO): Gmail, Calendar, Drive, Docs, Sheets. The user picks read or write per area when connecting. |
 | `microsoft/` | Microsoft 365 via OAuth 2.0 (Entra ID) + Graph. Outlook mail + calendar + OneDrive. |
 | `notion/` | Notion via its hosted MCP server, per-user OAuth login (no app registration, no inputs). Listed in Connected Accounts through the tenant's `mcp_server` tool. |
 
@@ -32,6 +32,14 @@ v2 additions (used by `atlassian/`):
 - `inputs[].type: multiselect` with `choices: [{value, label, default}]` — installs a checkbox grid in the Web-UI Wizard; submitted as a JSON array
 - `derived:` — server-computed variables. Only `kind: union` so far: gathers `base` + per-choice contribution lists into a deduplicated list, renders as a JSON array (also valid as YAML flow sequence)
 - `documents:` — opt-in filter overlay. Documents listed with `requires: <feature>` are only installed when at least one of `requires` is in the multi-select selection. Documents not listed are installed unconditionally (backward-compat).
+
+Access levels for OAuth kits (used by `google/`, `microsoft/`):
+
+- The provider document `_vance/oauth/<id>.yaml` lists `scopeOptions` — one per area, each with ordered `levels`
+  (`read`, `write`, …) and their scopes. `enabledOptions` and `maxLevel` are the admin's limit; the template fills them
+  from its inputs (`features`, `maxAccess`). The user picks the level per area in the connect dialog.
+- REST packs declare `requiredScopes` per operationId (any one suffices). The brain hides an operation whose scopes the
+  connection was not granted and refuses a direct call. Spec: `specification/public/identity-credentials.md`.
 
 Apply-time invariants:
 

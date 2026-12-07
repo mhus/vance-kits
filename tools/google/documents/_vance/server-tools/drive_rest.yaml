@@ -34,15 +34,39 @@ parameters:
     # ─── permissions: sharing
     - "drive.permissions.create"
     - "drive.permissions.list"
+  # Scopes each operation needs — any one suffices. The brain hides an operation whose
+  # scopes the user did not grant (e.g. a read-only connection) and refuses a direct call.
+  # Taken from the spec's security block, limited to the scopes this kit can request.
+  requiredScopes:
+    "drive.files.list":
+      - "https://www.googleapis.com/auth/drive.file"
+      - "https://www.googleapis.com/auth/drive.metadata.readonly"
+    "drive.files.get":
+      - "https://www.googleapis.com/auth/drive.file"
+      - "https://www.googleapis.com/auth/drive.metadata.readonly"
+    "drive.files.create":
+      - "https://www.googleapis.com/auth/drive.file"
+    "drive.files.update":
+      - "https://www.googleapis.com/auth/drive.file"
+    "drive.files.export":
+      - "https://www.googleapis.com/auth/drive.file"
+    "drive.files.copy":
+      - "https://www.googleapis.com/auth/drive.file"
+    "drive.permissions.create":
+      - "https://www.googleapis.com/auth/drive.file"
+    "drive.permissions.list":
+      - "https://www.googleapis.com/auth/drive.file"
+      - "https://www.googleapis.com/auth/drive.metadata.readonly"
   timeoutSeconds: 30
 promptHint: |
   ## Google Drive (Web API)
 
-  The user's Google Drive is connected with two scopes:
-  - `drive.file` — read/write files Vance created OR files the user
-    explicitly opened in this app
+  The user's Google Drive is connected with up to two scopes:
   - `drive.metadata.readonly` — list/search the user's full Drive,
-    but TITLES ONLY, no body access
+    but TITLES ONLY, no body access (access level "read")
+  - `drive.file` — read/write files Vance created OR files the user
+    explicitly opened in this app (only with access level "write")
+  Tools the connection does not cover are not offered.
 
   This means `files.list` can find anything, but `files.get` /
   `files.export` only succeeds on files Vance owns or files the user

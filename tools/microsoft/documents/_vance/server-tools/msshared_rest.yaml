@@ -16,6 +16,24 @@ parameters:
   auth:
     type: bearer
     token: "{{secret:user:oauth.microsoft.access_token}}"
+  # Scopes each operation needs — any one suffices. The brain hides an operation whose
+  # scopes the user did not grant (e.g. a read-only connection) and refuses a direct call.
+  # Microsoft Graph permission reference, least privileged first.
+  requiredScopes:
+    "msshared.folders.list": [Mail.Read.Shared, Mail.ReadWrite.Shared]
+    "msshared.folders.create": [Mail.ReadWrite.Shared]
+    "msshared.folders.listMessages": [Mail.Read.Shared, Mail.ReadWrite.Shared]
+    "msshared.messages.list": [Mail.Read.Shared, Mail.ReadWrite.Shared]
+    "msshared.messages.createDraft": [Mail.ReadWrite.Shared]
+    "msshared.messages.get": [Mail.Read.Shared, Mail.ReadWrite.Shared]
+    "msshared.messages.update": [Mail.ReadWrite.Shared]
+    "msshared.messages.listAttachments": [Mail.Read.Shared, Mail.ReadWrite.Shared]
+    "msshared.messages.move": [Mail.ReadWrite.Shared]
+    "msshared.messages.createReply": [Mail.ReadWrite.Shared]
+    "msshared.messages.createForward": [Mail.ReadWrite.Shared]
+    "msshared.messages.forward": [Mail.Send.Shared]
+    "msshared.messages.sendDraft": [Mail.Send.Shared]
+    "msshared.messages.send": [Mail.Send.Shared]
   timeoutSeconds: 30
   specInline: |
     openapi: 3.0.1

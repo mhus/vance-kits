@@ -5,18 +5,20 @@ description: |
   posts as the user, `calendar.events.insert` lands in their primary
   calendar, `drive.files.create` creates in their Drive.
 
-  v1 ships Tier 1 — the three features 80% of users want: Mail,
-  Calendar, Drive. Tier 2 (Docs, Sheets, Tasks, Contacts) is planned
-  in `planning/google-workspace-tools.md` §5 and lands as a separate
-  template-version update.
+  Areas: Mail, Calendar, Drive, Docs, Sheets. The admin picks the
+  areas and the most access a user may grant (read, or read and
+  write); each user picks, when connecting, the level per area within
+  that limit. Tools the connection does not cover are hidden.
 
   After apply:
 
-    documents/_vance/oauth/google.yaml                — provider with the
-                                                  chosen user-scopes
+    documents/_vance/oauth/google.yaml         — provider; each area is
+                                                 a scope option
     documents/server-tools/gmail_rest.yaml     — requires: mail
     documents/server-tools/calendar_rest.yaml  — requires: calendar
     documents/server-tools/drive_rest.yaml     — requires: drive
+    documents/server-tools/docs_rest.yaml      — requires: docs
+    documents/server-tools/sheets_rest.yaml    — requires: sheets
 
     setting oauth.google.client_secret         — encrypted on _tenant
 
@@ -26,16 +28,22 @@ description: |
     - OAuth consent screen configured (Internal for Workspace,
       External for personal accounts — External needs Production
       mode or a published test-user list).
-    - Per service: enable the API in the Cloud project before connecting:
-        Gmail API, Calendar API, Drive API.
+    - Per area: enable the API in the Cloud project before connecting
+      (Gmail API, Calendar API, Drive API, Google Docs API, Google Sheets
+      API) and add its scopes on the consent screen (Data access):
+        mail      gmail.readonly, gmail.modify
+        calendar  calendar.readonly, calendar
+        drive     drive.metadata.readonly, drive.file
+        docs      documents.readonly, documents
+        sheets    spreadsheets.readonly, spreadsheets
     - OAuth Client ID (Web application) with redirect URL matching
       this deployment, e.g.:
-        http://localhost:9900/brain/<tenant>/oauth/google/callback
+        http://localhost:9901/brain/<tenant>/oauth-client/google/callback
 
   Architecture: the brain's GoogleOAuthProvider handles the
   access_type=offline dance (required for refresh tokens), PKCE,
   and the OIDC-or-OAuth2 split. Same OAuth provider, one token, all
-  three Google APIs use it.
+  Google APIs use it.
 
 version: "1.0"
 artifact: true

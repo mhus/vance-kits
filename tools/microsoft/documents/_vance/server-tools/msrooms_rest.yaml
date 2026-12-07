@@ -16,6 +16,13 @@ parameters:
   auth:
     type: bearer
     token: "{{secret:user:oauth.microsoft.access_token}}"
+  # Scopes each operation needs — any one suffices. The brain hides an operation whose
+  # scopes the user did not grant (e.g. a read-only connection) and refuses a direct call.
+  # Microsoft Graph permission reference, least privileged first.
+  requiredScopes:
+    "msrooms.rooms.list": [Place.Read.All]
+    "msrooms.roomLists.list": [Place.Read.All]
+    "msrooms.roomLists.rooms": [Place.Read.All]
   timeoutSeconds: 30
   specInline: |
     openapi: 3.0.1

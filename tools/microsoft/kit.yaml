@@ -10,8 +10,10 @@ description: |
 
   After apply:
 
-    documents/_vance/oauth/microsoft.yaml              — provider with the
-                                                  chosen user-scopes
+    documents/_vance/oauth/microsoft.yaml              — provider; each surface
+                                                  is a scope option, the
+                                                  user picks read or write
+                                                  when connecting
     documents/_vance/server-tools/outlook_rest.yaml    — requires: mail
     documents/_vance/server-tools/mscalendar_rest.yaml — requires: calendar
     documents/_vance/server-tools/onedrive_rest.yaml   — requires: files
@@ -29,11 +31,19 @@ description: |
       URL, e.g. for local development (`wb dev`, port 9901):
         http://localhost:9901/brain/<tenant>/oauth-client/microsoft/callback
     - A client secret (note its expiry date, it has to be renewed).
-    - Delegated Microsoft Graph permissions for the chosen features:
-        mail     Mail.ReadWrite, Mail.Send, MailboxSettings.Read
-        calendar Calendars.ReadWrite, Calendars.Read.Shared, MailboxSettings.Read
-        files    Files.ReadWrite
-        people   User.ReadBasic.All, People.Read, Contacts.ReadWrite
-        shared   Mail.ReadWrite.Shared, Mail.Send.Shared
-        rooms    Place.Read.All (administrator consent)
+    - Delegated Microsoft Graph permissions for the chosen features
+      (read level / write level):
+        mail     Mail.Read, MailboxSettings.Read
+                 / Mail.ReadWrite, Mail.Send, MailboxSettings.Read
+        calendar Calendars.Read, Calendars.Read.Shared, MailboxSettings.Read
+                 / Calendars.ReadWrite, Calendars.Read.Shared, MailboxSettings.Read
+        files    Files.Read / Files.ReadWrite
+        people   User.ReadBasic.All, People.Read, Contacts.Read
+                 / User.ReadBasic.All, People.Read, Contacts.ReadWrite
+        shared   Mail.Read.Shared / Mail.ReadWrite.Shared, Mail.Send.Shared
+        rooms    Place.Read.All (read only, administrator consent)
       plus openid, email, profile, offline_access, User.Read.
+    - Entra keeps a consent once given: a user who connected with write
+      and reconnects with read keeps write until they revoke the app at
+      https://myapps.microsoft.com. The tool list follows what Entra
+      reports as granted.

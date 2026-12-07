@@ -19,6 +19,26 @@ parameters:
   auth:
     type: bearer
     token: "{{secret:user:oauth.microsoft.access_token}}"
+  # Scopes each operation needs — any one suffices. The brain hides an operation whose
+  # scopes the user did not grant (e.g. a read-only connection) and refuses a direct call.
+  # Microsoft Graph permission reference, least privileged first.
+  requiredScopes:
+    "calendar.calendars.list": [Calendars.Read, Calendars.ReadWrite]
+    "calendar.events.range": [Calendars.Read, Calendars.ReadWrite]
+    "calendar.calendars.range": [Calendars.Read, Calendars.ReadWrite]
+    "calendar.events.create": [Calendars.ReadWrite]
+    "calendar.events.get": [Calendars.Read, Calendars.ReadWrite]
+    "calendar.events.update": [Calendars.ReadWrite]
+    "calendar.events.delete": [Calendars.ReadWrite]
+    "calendar.events.instances": [Calendars.Read, Calendars.ReadWrite]
+    "calendar.events.attachments": [Calendars.Read, Calendars.ReadWrite]
+    "calendar.events.accept": [Calendars.ReadWrite]
+    "calendar.events.tentativelyAccept": [Calendars.ReadWrite]
+    "calendar.events.decline": [Calendars.ReadWrite]
+    "calendar.meetingTimes.find": [Calendars.Read.Shared]
+    "calendar.settings.get": [MailboxSettings.Read]
+    "calendar.categories.list": [MailboxSettings.Read]
+    "calendar.schedule.get": [Calendars.Read, Calendars.ReadWrite]
   timeoutSeconds: 30
   specInline: |
     openapi: 3.0.1

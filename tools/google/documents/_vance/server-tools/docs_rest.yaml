@@ -1,0 +1,91 @@
+# Google Docs Web API pack.
+#
+# Conditionally installed: only present when `docs` is in the
+# template's features selection — see template.yaml#documents.
+#
+# Auth: Bearer token from user-settings oauth.google.access_token.
+# Access level per user: `read` (documents.readonly) offers
+# documents.get only, `write` (documents) all three — see
+# requiredScopes. drive.file (Drive level `write`) also covers them, but
+# only for files Vance created; Google answers 403 for any other file.
+
+name: docs_rest
+type: rest_api
+description: >
+  Google Docs via REST — read a document's content and structure,
+  create documents, edit them with batchUpdate requests.
+enabled: true
+primary: false
+defaultDeferred: false
+labels:
+  - docs
+  - google
+parameters:
+  specUrl: "https://api.apis.guru/v2/specs/googleapis.com/docs/v1/openapi.json"
+  baseUrl: "https://docs.googleapis.com"
+  auth:
+    type: bearer
+    token: "{{secret:user:oauth.google.access_token}}"
+  include:
+    - "docs.documents.get"
+    - "docs.documents.create"
+    - "docs.documents.batchUpdate"
+  # Scopes each operation needs — any one suffices. The brain hides an operation whose
+  # scopes the user did not grant (e.g. a read-only connection) and refuses a direct call.
+  # Taken from the spec's security block, limited to the scopes this kit can request.
+  requiredScopes:
+    "docs.documents.get":
+      - "https://www.googleapis.com/auth/documents"
+      - "https://www.googleapis.com/auth/documents.readonly"
+      - "https://www.googleapis.com/auth/drive.file"
+    "docs.documents.create":
+      - "https://www.googleapis.com/auth/documents"
+      - "https://www.googleapis.com/auth/drive.file"
+    "docs.documents.batchUpdate":
+      - "https://www.googleapis.com/auth/documents"
+      - "https://www.googleapis.com/auth/drive.file"
+  timeoutSeconds: 30
+promptHint: |
+  ## Google Docs (Web API)
+
+  A Google Doc is NOT plain text and NOT Markdown. Its content is a JSON
+  structure: `body.content[]` of structural elements (paragraphs, tables,
+  section breaks). Every character has an index; the body starts at
+  index 1. Edits are requests sent through batchUpdate — never send
+  Markdown, it lands as literal characters.
+
+  Find a document first with `drive_rest__drive_files_list`
+  (`q: "mimeType = 'application/vnd.google-apps.document' and name contains '…'"`)
+  if Drive is connected; the id is also the part after `/d/` in a
+  docs.google.com URL.
+
+  Read:
+  - `docs_rest__docs_documents_get` — `{"documentId":"<id>"}`. Text sits
+    in `body.content[].paragraph.elements[].textRun.content`. Add
+    `"fields":"title,body.content(startIndex,endIndex,paragraph(elements(textRun(content))))"`
+    to keep the answer small. The last element's `endIndex` minus 1 is
+    the end of the document.
+
+  Create:
+  - `docs_rest__docs_documents_create` — `{"body":{"title":"<title>"}}`.
+    Creates an empty document; fill it with batchUpdate.
+
+  Edit:
+  - `docs_rest__docs_documents_batchUpdate` —
+    `{"documentId":"<id>","body":{"requests":[ … ]}}`. Requests run in
+    order; indexes refer to the document as it is after the previous
+    request. Working from the end backwards avoids shifting indexes.
+    - Insert text: `{"insertText":{"location":{"index":1},"text":"Hello\n"}}`
+      or at the end: `{"insertText":{"endOfSegmentLocation":{},"text":"…"}}`.
+    - Delete: `{"deleteContentRange":{"range":{"startIndex":5,"endIndex":12}}}`.
+    - Replace everywhere: `{"replaceAllText":{"containsText":{"text":"old","matchCase":true},"replaceText":"new"}}`.
+    - Heading: `{"updateParagraphStyle":{"range":{"startIndex":1,"endIndex":7},
+      "paragraphStyle":{"namedStyleType":"HEADING_1"},"fields":"namedStyleType"}}`.
+    - Bold: `{"updateTextStyle":{"range":{…},"textStyle":{"bold":true},"fields":"bold"}}`.
+    Newlines (`\n`) end paragraphs; a heading is a paragraph style, not
+    `#` characters.
+
+  Pitfalls:
+  - 403 on a document: the connection is read-only, or (with Drive
+    access only) the file was not created by Vance.
+  - An index inside a table or past the end fails the whole batch.

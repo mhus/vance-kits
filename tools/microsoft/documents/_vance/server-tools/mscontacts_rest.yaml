@@ -16,6 +16,19 @@ parameters:
   auth:
     type: bearer
     token: "{{secret:user:oauth.microsoft.access_token}}"
+  # Scopes each operation needs — any one suffices. The brain hides an operation whose
+  # scopes the user did not grant (e.g. a read-only connection) and refuses a direct call.
+  # Microsoft Graph permission reference, least privileged first.
+  requiredScopes:
+    "mscontacts.me.get": [User.Read]
+    "mscontacts.users.get": [User.ReadBasic.All]
+    "mscontacts.people.search": [People.Read]
+    "mscontacts.folders.list": [Contacts.Read, Contacts.ReadWrite]
+    "mscontacts.folders.listContacts": [Contacts.Read, Contacts.ReadWrite]
+    "mscontacts.contacts.list": [Contacts.Read, Contacts.ReadWrite]
+    "mscontacts.contacts.create": [Contacts.ReadWrite]
+    "mscontacts.contacts.get": [Contacts.Read, Contacts.ReadWrite]
+    "mscontacts.contacts.update": [Contacts.ReadWrite]
   timeoutSeconds: 30
   specInline: |
     openapi: 3.0.1

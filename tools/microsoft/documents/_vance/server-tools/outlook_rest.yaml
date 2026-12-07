@@ -24,6 +24,27 @@ parameters:
   auth:
     type: bearer
     token: "{{secret:user:oauth.microsoft.access_token}}"
+  # Scopes each operation needs — any one suffices. The brain hides an operation whose
+  # scopes the user did not grant (e.g. a read-only connection) and refuses a direct call.
+  # Microsoft Graph permission reference, least privileged first.
+  requiredScopes:
+    "outlook.folders.list": [Mail.Read, Mail.ReadWrite]
+    "outlook.folders.create": [Mail.ReadWrite]
+    "outlook.folders.listChildren": [Mail.Read, Mail.ReadWrite]
+    "outlook.folders.createChild": [Mail.ReadWrite]
+    "outlook.categories.list": [MailboxSettings.Read]
+    "outlook.messages.forward": [Mail.Send]
+    "outlook.messages.createForward": [Mail.ReadWrite]
+    "outlook.messages.list": [Mail.Read, Mail.ReadWrite]
+    "outlook.messages.createDraft": [Mail.ReadWrite]
+    "outlook.folders.listMessages": [Mail.Read, Mail.ReadWrite]
+    "outlook.messages.get": [Mail.Read, Mail.ReadWrite]
+    "outlook.messages.update": [Mail.ReadWrite]
+    "outlook.messages.listAttachments": [Mail.Read, Mail.ReadWrite]
+    "outlook.messages.move": [Mail.ReadWrite]
+    "outlook.messages.createReply": [Mail.ReadWrite]
+    "outlook.messages.sendDraft": [Mail.Send]
+    "outlook.messages.send": [Mail.Send]
   timeoutSeconds: 30
   specInline: |
     openapi: 3.0.1

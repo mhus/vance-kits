@@ -10,10 +10,88 @@
 # The endpoints come from the discovery document of the directory.
 # Entra issues a new refresh token on refresh; the brain stores whatever
 # comes back.
+#
+# Scopes: `scopes` is requested on every connect. Each surface is a
+# scope option; the user picks its level in the connect dialog. The
+# admin's limit comes from the template: `enabledOptions` = the selected
+# surfaces, `maxLevel` = read | write.
+#
+# Entra answers with every scope the user ever consented to for this
+# app, not only the requested ones — a reconnect with "read" keeps an
+# earlier write consent until the user revokes the app at
+# myapps.microsoft.com. The tool gate follows what Entra reports, so the
+# tool list stays truthful either way.
 
 type: oidc
 clientId: {{var:clientId}}
 discoveryUrl: https://login.microsoftonline.com/{{var:directoryId}}/v2.0/.well-known/openid-configuration
-scopes: {{var:oauth_scopes}}
+scopes:
+  - openid
+  - email
+  - profile
+  # Without offline_access there is no refresh token and the login
+  # ends with the first access token.
+  - offline_access
+  - User.Read
+scopeOptions:
+  - name: mail
+    label: { en: "Outlook mail", de: "Outlook-Mail" }
+    levels:
+      - value: read
+        label: { en: "Read", de: "Lesen" }
+        # MailboxSettings.Read: categories.
+        scopes: [Mail.Read, MailboxSettings.Read]
+      - value: write
+        label: { en: "Read, send, organise", de: "Lesen, senden, ordnen" }
+        scopes: [Mail.ReadWrite, Mail.Send, MailboxSettings.Read]
+  - name: calendar
+    label: { en: "Outlook calendar", de: "Outlook-Kalender" }
+    levels:
+      - value: read
+        label: { en: "Read", de: "Lesen" }
+        # Calendars.Read.Shared: suggesting meeting times. MailboxSettings.Read:
+        # time zone, working hours, categories.
+        scopes: [Calendars.Read, Calendars.Read.Shared, MailboxSettings.Read]
+      - value: write
+        label: { en: "Read and write", de: "Lesen und schreiben" }
+        scopes: [Calendars.ReadWrite, Calendars.Read.Shared, MailboxSettings.Read]
+  - name: files
+    label: { en: "OneDrive", de: "OneDrive" }
+    levels:
+      - value: read
+        label: { en: "Read", de: "Lesen" }
+        scopes: [Files.Read]
+      - value: write
+        label: { en: "Read and write", de: "Lesen und schreiben" }
+        scopes: [Files.ReadWrite]
+  - name: people
+    label: { en: "People and contacts", de: "Personen und Kontakte" }
+    levels:
+      - value: read
+        label: { en: "Read", de: "Lesen" }
+        scopes: [User.ReadBasic.All, People.Read, Contacts.Read]
+      - value: write
+        label: { en: "Read and write contacts", de: "Kontakte lesen und schreiben" }
+        scopes: [User.ReadBasic.All, People.Read, Contacts.ReadWrite]
+  - name: shared
+    label: { en: "Shared mailboxes", de: "Geteilte Postfächer" }
+    levels:
+      - value: read
+        label: { en: "Read", de: "Lesen" }
+        scopes: [Mail.Read.Shared]
+      - value: write
+        label: { en: "Read, send, organise", de: "Lesen, senden, ordnen" }
+        scopes: [Mail.ReadWrite.Shared, Mail.Send.Shared]
+  - name: rooms
+    label: { en: "Meeting rooms", de: "Besprechungsräume" }
+    description:
+      en: "Needs consent by a directory administrator."
+      de: "Braucht die Zustimmung eines Verzeichnis-Administrators."
+    levels:
+      - value: read
+        label: { en: "Read", de: "Lesen" }
+        scopes: [Place.Read.All]
+enabledOptions: {{var:features}}
+maxLevel: {{var:maxAccess}}
 extra:
   usePkce: true
