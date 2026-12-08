@@ -29,6 +29,7 @@ inputs:
       - { value: people,   label: "People and contacts",        default: false }
       - { value: shared,   label: "Shared mailboxes",           default: false }
       - { value: rooms,    label: "Meeting rooms (needs administrator consent)", default: false }
+      - { value: sites,    label: "SharePoint and shared files (document mounts)", default: false }
 
   - name: maxAccess
     type: select

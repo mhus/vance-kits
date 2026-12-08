@@ -82,6 +82,18 @@ scopeOptions:
       - value: write
         label: { en: "Read, send, organise", de: "Lesen, senden, ordnen" }
         scopes: [Mail.ReadWrite.Shared, Mail.Send.Shared]
+  # For document mounts (Jaglan protocol msgraph): files shared with the
+  # account and SharePoint document libraries. Read only — a mount is
+  # read-only. Usually logged in for a project or the tenant, not a user.
+  - name: sites
+    label: { en: "SharePoint and shared files", de: "SharePoint und geteilte Dateien" }
+    description:
+      en: "Read access to SharePoint libraries and files shared with the account, for document mounts. May need consent by a directory administrator."
+      de: "Lesezugriff auf SharePoint-Bibliotheken und mit dem Konto geteilte Dateien, für Dokument-Mounts. Kann die Zustimmung eines Verzeichnis-Administrators brauchen."
+    levels:
+      - value: read
+        label: { en: "Read", de: "Lesen" }
+        scopes: [Files.Read.All, Sites.Read.All]
   - name: rooms
     label: { en: "Meeting rooms", de: "Besprechungsräume" }
     description:
