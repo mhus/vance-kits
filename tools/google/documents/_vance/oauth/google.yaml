@@ -69,8 +69,8 @@ scopeOptions:
   - name: docs
     label: { en: "Google Docs", de: "Google Docs" }
     description:
-      en: "Applies to every document whose id is known — further than Drive access, which only opens files Vancetope created."
-      de: "Gilt für jedes Dokument, dessen ID bekannt ist — weiter als der Drive-Zugriff, der nur Dateien öffnet, die Vancetope angelegt hat."
+      en: "Applies to every document whose id is known — further than Drive access, which only opens files Vancetope created. With Drive on read and write, Vancetope can still edit the documents it created itself, even when this is set to read."
+      de: "Gilt für jedes Dokument, dessen ID bekannt ist — weiter als der Drive-Zugriff, der nur Dateien öffnet, die Vancetope angelegt hat. Steht Drive auf lesen und schreiben, kann Vancetope seine selbst angelegten Dokumente auch dann bearbeiten, wenn hier lesen gewählt ist."
     levels:
       - value: read
         label: { en: "Read", de: "Lesen" }
@@ -81,8 +81,8 @@ scopeOptions:
   - name: sheets
     label: { en: "Google Sheets", de: "Google Sheets" }
     description:
-      en: "Applies to every spreadsheet whose id is known — further than Drive access, which only opens files Vancetope created."
-      de: "Gilt für jede Tabelle, deren ID bekannt ist — weiter als der Drive-Zugriff, der nur Dateien öffnet, die Vancetope angelegt hat."
+      en: "Applies to every spreadsheet whose id is known — further than Drive access, which only opens files Vancetope created. With Drive on read and write, Vancetope can still edit the spreadsheets it created itself, even when this is set to read."
+      de: "Gilt für jede Tabelle, deren ID bekannt ist — weiter als der Drive-Zugriff, der nur Dateien öffnet, die Vancetope angelegt hat. Steht Drive auf lesen und schreiben, kann Vancetope seine selbst angelegten Tabellen auch dann bearbeiten, wenn hier lesen gewählt ist."
     levels:
       - value: read
         label: { en: "Read", de: "Lesen" }
