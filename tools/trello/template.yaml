@@ -1,0 +1,55 @@
+name: trello
+title: "Trello"
+description: |
+  Connect Vance to Trello via OAuth 2.0 and a user token. Vance acts on
+  behalf of the connecting user: cards and comments it creates come from
+  that user, and it sees exactly the boards that user can see.
+
+  After apply: open Web-UI → Connected Accounts → trello → "Connect" to
+  run the OAuth handshake.
+
+icon: trello
+
+inputs:
+  - name: maxAccess
+    type: select
+    label: "Most access a user may grant"
+    help: >
+      "read" — users can only connect read-only; the tools that create or
+      change cards, lists and comments stay hidden. "write" — users choose
+      read-only or read and write when connecting.
+    required: true
+    default: write
+    choices:
+      - { value: read,  label: "Read only" }
+      - { value: write, label: "Read and write" }
+
+  - name: clientId
+    type: string
+    label: "OAuth Client ID"
+    help: >
+      From trello.com/power-ups/admin → your app → OAuth 2.0. The app must
+      be a confidential client with the read/write board scopes enabled.
+    required: true
+
+  - name: clientSecret
+    type: password
+    label: "OAuth Client Secret"
+    help: >
+      From the same OAuth 2.0 page. Encrypted at rest as tenant setting
+      oauth.trello.client_secret.
+    required: true
+    target:
+      kind: setting
+      scope: project
+      project: _tenant
+      key: oauth.trello.client_secret
+
+postInstall:
+  kind: oauth-connect
+  provider: trello
+  message: >
+    Final step: open Connected Accounts in the Web-UI and click "Connect"
+    next to trello. Choose the access for boards, then sign in at Trello.
+    The Trello tools become callable from your chat sessions immediately
+    afterwards.

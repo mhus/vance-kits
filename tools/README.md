@@ -19,6 +19,7 @@ Currently included:
 | `google/` | Google Workspace via OAuth 2.0 (3LO): Gmail, Calendar, Drive, Docs, Sheets. The user picks read or write per area when connecting. |
 | `microsoft/` | Microsoft 365 via OAuth 2.0 (Entra ID) + Graph. Outlook mail + calendar + OneDrive. |
 | `notion/` | Notion via its hosted MCP server, per-user OAuth login (no app registration, no inputs). Listed in Connected Accounts through the tenant's `mcp_server` tool. |
+| `trello/` | Trello via OAuth 2.0 (Atlassian endpoints, PKCE) + REST. Boards and workspaces are scope options; the user picks read or write when connecting. |
 
 ## Template DSL — what `template.yaml` can carry
 

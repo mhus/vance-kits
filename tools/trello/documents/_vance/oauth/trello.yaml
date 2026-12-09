@@ -1,0 +1,49 @@
+# OAuth 2.0 provider for Trello.
+#
+# Trello's OAuth 2.0 uses Atlassian's endpoints, requires PKCE and
+# prompt=consent, and issues one-use refresh tokens (valid 90 days) — the
+# brain stores whatever a refresh returns. Unlike Jira there is no cloud
+# id and no accessible-resources step, which is why this is its own
+# provider type and not `atlassian`.
+#
+# clientId comes from the template input at apply time. The client
+# secret is the tenant PASSWORD setting oauth.trello.client_secret.
+#
+# Callback URL the Trello app (https://trello.com/power-ups/admin → OAuth 2.0)
+# must list:
+#   <public base URL>/brain/<tenant>/oauth-client/trello/callback
+# Local development with `wb dev`: base URL http://localhost:9901.
+#
+# Scopes: `scopes` is requested on every connect. Boards and workspaces
+# are scope options; the user picks the level in the connect dialog.
+# The admin's limit is `maxLevel`, from the template.
+
+type: trello
+clientId: {{var:clientId}}
+authorizeUrl: https://auth.atlassian.com/authorize
+tokenUrl: https://auth.atlassian.com/oauth/token
+scopes:
+  # Without offline_access there is no refresh token and the login ends
+  # with the first access token (one hour).
+  - offline_access
+  - read:member:trello
+scopeOptions:
+  - name: boards
+    label: { en: "Boards, lists and cards", de: "Boards, Listen und Karten" }
+    levels:
+      - value: read
+        label: { en: "Read", de: "Lesen" }
+        scopes: [read:board:trello]
+      - value: write
+        label: { en: "Read, create and change", de: "Lesen, anlegen und ändern" }
+        scopes: [read:board:trello, write:board:trello]
+  - name: workspaces
+    label: { en: "Workspaces", de: "Workspaces" }
+    levels:
+      - value: read
+        label: { en: "Read", de: "Lesen" }
+        scopes: [read:organization:trello]
+enabledOptions: [boards, workspaces]
+maxLevel: {{var:maxAccess}}
+extra:
+  usePkce: true

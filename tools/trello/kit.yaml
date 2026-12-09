@@ -1,0 +1,36 @@
+name: tools-trello
+description: |
+  Trello integration via OAuth 2.0 and the Trello REST API. Vance acts on
+  behalf of the connecting user: a created card or comment comes from the
+  user, and only boards the user can see are reachable.
+
+  Trello's OAuth 2.0 runs on Atlassian's endpoints (auth.atlassian.com)
+  with PKCE, but the app is registered in the Trello apps administration
+  (https://trello.com/power-ups/admin), not in the Atlassian developer
+  console, and there is no cloud id: calls go to api.trello.com with a
+  bearer token.
+
+  After apply:
+
+    documents/_vance/oauth/trello.yaml              — provider; boards and
+                                                       workspaces are scope
+                                                       options, the user picks
+                                                       read or write when
+                                                       connecting
+    documents/_vance/server-tools/trello_rest.yaml  — REST pack, curated
+                                                       operations of Trello's
+                                                       OpenAPI description
+
+    setting oauth.trello.client_secret              — encrypted on _tenant
+
+  **Prerequisites for the user:**
+
+    - An app at https://trello.com/power-ups/admin (no Power-Up capabilities
+      needed) with a confidential OAuth 2.0 client, the scopes
+      read:board:trello, write:board:trello, read:organization:trello and
+      read:member:trello enabled, and this deployment's callback URL:
+      <public base URL>/brain/<tenant>/oauth-client/trello/callback
+
+version: "1.0"
+artifact: true
+hasEncryptedSecrets: false

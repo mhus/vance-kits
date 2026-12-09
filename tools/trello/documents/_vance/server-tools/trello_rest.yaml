@@ -1,0 +1,113 @@
+# Trello REST API pack — works with the user's OAuth 2.0 token.
+#
+# Requires the `_vance/oauth/trello.yaml` provider (sibling file in this
+# kit) to be configured AND the user to have completed the Connect flow in
+# Web-UI → Connected Accounts → trello. Per-user state lives in
+# user-settings under oauth.trello.* (access_token, refresh_token, scope).
+#
+# Trello's OpenAPI description declares API key + token query parameters
+# as its default security; the OAuth 2.0 bearer token is accepted on the
+# same endpoints, so this pack sends only the Authorization header.
+#
+# operationIds are Trello's own (dash-separated). The one spec entry that
+# contains "=" (`get-members=id`) is left out — it is no valid tool name;
+# `get-members-id-boards` with id "me" answers "who am I and what can I
+# see" well enough.
+
+name: trello_rest
+type: rest_api
+description: >
+  Trello via REST API (api.trello.com/1) with the user's OAuth 2.0 token.
+  Curated subset: boards, lists, cards, comments, checklists, labels and
+  search. The user token comes from user-settings oauth.trello.access_token;
+  which operations are visible follows the scopes the user granted.
+enabled: true
+primary: false
+defaultDeferred: false
+labels:
+  - trello
+  - kanban
+  - rest
+parameters:
+  specUrl: "https://dac-static.atlassian.com/cloud/trello/swagger.v3.json"
+  baseUrl: "https://api.trello.com/1"
+  auth:
+    type: bearer
+    token: "{{secret:user:oauth.trello.access_token}}"
+  include:
+    # read
+    - "get-members-id-boards"
+    - "get-members-id-organizations"
+    - "get-organizations-id-boards"
+    - "get-boards-id"
+    - "get-boards-id-lists"
+    - "get-boards-id-cards"
+    - "get-boards-id-labels"
+    - "get-boards-id-members"
+    - "get-lists-id"
+    - "get-lists-id-cards"
+    - "get-cards-id"
+    - "get-cards-id-checklists"
+    - "get-cards-id-attachments"
+    - "get-checklists-id-checkitems"
+    - "get-search"
+    # write
+    - "post-cards"
+    - "put-cards-id"
+    - "post-cards-id-actions-comments"
+    - "post-lists"
+    - "put-lists-id"
+    - "post-checklists"
+    - "post-checklists-id-checkitems"
+    - "post-boards-id-labels"
+  # Any one of the listed scopes suffices. The brain hides an operation
+  # whose scopes the connection was not granted and refuses a direct call.
+  requiredScopes:
+    "get-members-id-boards": [read:board:trello]
+    "get-members-id-organizations": [read:organization:trello]
+    "get-organizations-id-boards": [read:board:trello]
+    "get-boards-id": [read:board:trello]
+    "get-boards-id-lists": [read:board:trello]
+    "get-boards-id-cards": [read:board:trello]
+    "get-boards-id-labels": [read:board:trello]
+    "get-boards-id-members": [read:board:trello]
+    "get-lists-id": [read:board:trello]
+    "get-lists-id-cards": [read:board:trello]
+    "get-cards-id": [read:board:trello]
+    "get-cards-id-checklists": [read:board:trello]
+    "get-cards-id-attachments": [read:board:trello]
+    "get-checklists-id-checkitems": [read:board:trello]
+    "get-search": [read:board:trello]
+    "post-cards": [write:board:trello]
+    "put-cards-id": [write:board:trello]
+    "post-cards-id-actions-comments": [write:board:trello]
+    "post-lists": [write:board:trello]
+    "put-lists-id": [write:board:trello]
+    "post-checklists": [write:board:trello]
+    "post-checklists-id-checkitems": [write:board:trello]
+    "post-boards-id-labels": [write:board:trello]
+  timeoutSeconds: 30
+promptHint: |
+  ## Trello (REST API)
+
+  A Trello account is connected with the user's own login. You see exactly
+  the boards that user can see. Call tools via `tool_list(prefix="trello")`
+  then `invoke_tool`. Ids are Trello object ids; the member id `me` means
+  the connected user.
+
+  Find things:
+  - `trello_rest__get-members-id-boards` — id `me`: the user's boards
+  - `trello_rest__get-boards-id-lists` — lists (columns) of a board
+  - `trello_rest__get-lists-id-cards` / `trello_rest__get-boards-id-cards` — cards
+  - `trello_rest__get-cards-id` — one card (description, due date, labels)
+  - `trello_rest__get-search` — search cards and boards; `query` is required
+
+  Change things (hidden when the user connected read-only):
+  - `trello_rest__post-cards` — create a card; `idList` is required, plus `name` and `desc`
+  - `trello_rest__put-cards-id` — change a card; move it with `idList`, archive it with `closed: true`
+  - `trello_rest__post-cards-id-actions-comments` — comment on a card; `id` and `text`
+  - `trello_rest__post-lists` — create a list; `name` and `idBoard`
+  - `trello_rest__post-checklists`, `trello_rest__post-checklists-id-checkitems` — checklists on a card
+
+  Cards are not deleted, only archived. Tell the user which board and list
+  a card went to.
