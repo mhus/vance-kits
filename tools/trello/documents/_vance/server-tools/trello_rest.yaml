@@ -62,6 +62,9 @@ parameters:
     - "post-boards-id-labels"
   # Any one of the listed scopes suffices. The brain hides an operation
   # whose scopes the connection was not granted and refuses a direct call.
+  # The put-* operations need read and write per the spec; only write is listed
+  # on purpose — listing both would show them to read-only connections, and the
+  # write level always includes read.
   requiredScopes:
     "get-members-id-boards": [read:board:trello]
     "get-members-id-organizations": [read:organization:trello]
@@ -107,7 +110,11 @@ promptHint: |
   - `trello_rest__put-cards-id` — change a card; move it with `idList`, archive it with `closed: true`
   - `trello_rest__post-cards-id-actions-comments` — comment on a card; `id` and `text`
   - `trello_rest__post-lists` — create a list; `name` and `idBoard`
-  - `trello_rest__post-checklists`, `trello_rest__post-checklists-id-checkitems` — checklists on a card
+  - `trello_rest__post-checklists` — create a checklist; `idCard` is required
+  - `trello_rest__post-checklists-id-checkitems` — add an item; `id` (the checklist) and `name`
+
+  Lists of cards can be large: pass `fields` (e.g. `name,idList,due`) and
+  `limit` on the card reads and search (`cards_limit`) instead of fetching everything.
 
   Cards are not deleted, only archived. Tell the user which board and list
   a card went to.

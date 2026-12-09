@@ -27,8 +27,8 @@ description: |
 
     - An app at https://trello.com/power-ups/admin (no Power-Up capabilities
       needed) with a confidential OAuth 2.0 client, the scopes
-      read:board:trello, write:board:trello, read:organization:trello and
-      read:member:trello enabled, and this deployment's callback URL:
+      read:board:trello, write:board:trello and read:organization:trello
+      enabled, and this deployment's callback URL:
       <public base URL>/brain/<tenant>/oauth-client/trello/callback
 
 version: "1.0"

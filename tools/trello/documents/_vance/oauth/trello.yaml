@@ -14,7 +14,9 @@
 #   <public base URL>/brain/<tenant>/oauth-client/trello/callback
 # Local development with `wb dev`: base URL http://localhost:9901.
 #
-# Scopes: `scopes` is requested on every connect. Boards and workspaces
+# Scopes: `scopes` is requested on every connect. No member scope is asked for:
+# `members/me` answers with the board and workspace scopes alone, and no
+# operation of the pack needs the profile. Boards and workspaces
 # are scope options; the user picks the level in the connect dialog.
 # The admin's limit is `maxLevel`, from the template.
 
@@ -26,7 +28,6 @@ scopes:
   # Without offline_access there is no refresh token and the login ends
   # with the first access token (one hour).
   - offline_access
-  - read:member:trello
 scopeOptions:
   - name: boards
     label: { en: "Boards, lists and cards", de: "Boards, Listen und Karten" }
