@@ -90,6 +90,20 @@ scopeOptions:
       - value: write
         label: { en: "Read and write", de: "Lesen und schreiben" }
         scopes: [https://www.googleapis.com/auth/spreadsheets]
+  # For document mounts (Jaglan protocol gdrive): read the content of any
+  # file the account can see. drive.readonly is a restricted Google scope:
+  # an app used by outside accounts needs Google's verification with a
+  # security assessment; an app of user type "internal" in Google
+  # Workspace does not. Usually logged in for a project or the tenant.
+  - name: drive-content
+    label: { en: "Drive files (document mounts)", de: "Drive-Dateien (Dokument-Mounts)" }
+    description:
+      en: "Read access to the content of all files the account can see, for document mounts. A restricted Google scope: apps outside your own Workspace need Google's verification."
+      de: "Lesezugriff auf den Inhalt aller Dateien, die das Konto sieht, für Dokument-Mounts. Ein eingeschränkter Google-Scope: Apps außerhalb des eigenen Workspace brauchen die Verifizierung durch Google."
+    levels:
+      - value: read
+        label: { en: "Read", de: "Lesen" }
+        scopes: [https://www.googleapis.com/auth/drive.readonly]
 enabledOptions: {{var:features}}
 maxLevel: {{var:maxAccess}}
 extra:

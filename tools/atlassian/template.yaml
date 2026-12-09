@@ -56,6 +56,10 @@ derived:
         - read:jira-user
         - write:jira-work
       confluence:
+        # Granular scopes of the REST API v2 — document mounts (Jaglan
+        # protocol confluence) list a space's pages and read them.
+        - read:page:confluence
+        - read:space:confluence
         - read:confluence-content.all
         - read:confluence-user
         - write:confluence-content

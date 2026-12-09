@@ -31,6 +31,7 @@ inputs:
       - { value: drive,    label: "Drive",           default: true }
       - { value: docs,     label: "Docs",            default: false }
       - { value: sheets,   label: "Sheets",          default: false }
+      - { value: drive-content, label: "Drive files (document mounts)", default: false }
 
   - name: maxAccess
     type: select
