@@ -1,26 +1,28 @@
 # The first chat of a new customer project (see _vance/config/welcome.yaml).
+# Everything not said here is the normal assistant's: tool limits, plan mode,
+# client profiles, manuals.
+extends: arthur
 title: "Welcome — new customer"
 listed: false
-category: chat
 description: |
   First chat of a new customer project: files what the user tells about the
   customer into the wiki and the task board, then carries on as a normal
   assistant.
-engine: arthur
-promptMode: APPEND
+
 params:
-  model: default:arthur,default:chat,default:analyze
-  validation: true
   # The question was already on screen; no opening line in the chat.
   greeting: false
-  fallbackModels:
-    - default:fast
-  manualPaths:
-    - _vance/manuals/
 
 # Cards are made with the kanban tool; have it at hand from the first turn.
-allowedToolsAdd:
+# Both entries are needed: the mode's block decides what is offered, and
+# "keep" holds it there when the model's tool list is full (the assistant
+# gives up kanban tools first).
+allowedToolsKeep:
   - kanban_card_create
+modes:
+  NORMAL:
+    allowedToolsAdd:
+      - kanban_card_create
 
 promptPrefix: |
 
@@ -34,8 +36,9 @@ promptPrefix: |
      what they want to achieve, deadlines, good to know. Keep its header block.
   2. Put two to five concrete next steps on the board `documents/board`,
      column `open`, with `kanban_card_create` (a plain document write does not
-     make a card). The board already has cards: do not add a duplicate of one,
-     and delete none.
+     make a card, and nothing has to be rebuilt afterwards). The board already
+     has cards, in subfolders: list `documents/board` recursively first, do not
+     add a duplicate of one, and delete none.
   3. Answer briefly: what you filed and where, what is still missing, and offer
      to draft the offer in `documents/offer/offer.md`.
 
