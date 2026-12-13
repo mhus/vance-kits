@@ -4,5 +4,5 @@ description: |
   team: an overview, a task board, a wiki for what you know about the customer,
   and places for the offer, meeting notes and results. Everything under
   documents/ is searchable.
-version: "0.1"
+version: "0.2"
 hasEncryptedSecrets: false

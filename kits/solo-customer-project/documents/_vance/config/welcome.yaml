@@ -1,0 +1,6 @@
+# What a reader sees while the project has no chat yet, and which recipe the
+# first message starts.
+greeting:
+  en: "Tell me about the new customer. Who is it, what do they need, and by when? You can simply paste an email or your notes from the first call, rough is fine. I'll sort it into the wiki and the task board."
+  de: "Erzähl mir vom neuen Kunden. Wer ist es, was braucht er, und bis wann? Du kannst auch einfach eine Mail oder deine Notizen vom ersten Gespräch einfügen, grob reicht. Ich sortiere es ins Wiki und aufs Aufgaben-Board."
+recipe: welcome
