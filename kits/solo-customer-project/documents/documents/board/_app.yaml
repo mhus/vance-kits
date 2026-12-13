@@ -1,0 +1,13 @@
+$meta:
+  kind: application
+  app: kanban
+title: "Tasks"
+description: "What has to be done for this customer."
+kanban:
+  columns:
+    open: { title: "Open", order: 1 }
+    doing: { title: "In progress", order: 2 }
+    waiting: { title: "Waiting for customer", order: 3 }
+    done: { title: "Done", order: 4 }
+  status:
+    column: doing

@@ -1,0 +1,5 @@
+overrides:
+  solo-customer-project:
+    name: solo/customer-project
+    title: "Solo: New customer project"
+    description: Overview, task board, wiki, offer, notes and results for one customer.

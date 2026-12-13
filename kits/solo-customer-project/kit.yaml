@@ -1,0 +1,8 @@
+name: solo-customer-project
+description: |
+  One project per customer, for people who work on their own or in a small
+  team: an overview, a task board, a wiki for what you know about the customer,
+  and places for the offer, meeting notes and results. Everything under
+  documents/ is searchable.
+version: "0.1"
+hasEncryptedSecrets: false
