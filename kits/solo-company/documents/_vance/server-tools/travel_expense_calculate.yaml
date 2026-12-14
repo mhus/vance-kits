@@ -10,7 +10,13 @@ parameters:
   inputs:
     - { name: start, type: string, description: "Departure, local time, YYYY-MM-DDTHH:mm" }
     - { name: end, type: string, description: "Return, local time, YYYY-MM-DDTHH:mm" }
-    - { name: country, type: string, required: false, description: "ISO code; only DE has rates" }
+    - name: overnightStay
+      type: boolean
+      required: false
+      description: >-
+        Did the traveller stay overnight away from home? Required when the trip
+        covers more than one day; ask if unsure.
+    - { name: country, type: string, required: false, description: "ISO code; only DE is supported" }
     # Lists of objects travel as JSON text: a scripted tool's arrays hold strings only.
     - name: meals
       type: string

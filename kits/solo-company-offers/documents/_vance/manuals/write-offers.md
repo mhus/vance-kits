@@ -1,3 +1,7 @@
+---
+triggers: offer, write an offer, quote, quotation, Angebot, Angebot schreiben, Kostenvoranschlag
+summary: How to write an offer for a customer in this company project — where the company facts and the template are, what to ask for, how offers are numbered and where they are saved.
+---
 # Writing an offer
 
 Use this when the reader wants an offer (German: "Angebot") for a customer.
