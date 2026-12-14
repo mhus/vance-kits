@@ -3,3 +3,13 @@ overrides:
     name: solo/customer-project
     title: "Solo: New customer project"
     description: Overview, task board, wiki, offer, notes and results for one customer.
+    # What the start page offers with this kit. A kit may offer several.
+    useCases:
+      - name: solo-new-customer-project
+        category: Solo
+        title:
+          en: Create a new customer project
+          de: Neues Kundenprojekt anlegen
+        description:
+          en: One place for a new customer, with a task board, a wiki and folders for offer, notes and results.
+          de: Ein Ort für einen neuen Kunden, mit Aufgaben-Board, Wiki und Ordnern für Angebot, Notizen und Ergebnisse.
