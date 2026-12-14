@@ -1,0 +1,5 @@
+$meta:
+  kind: application
+  app: wiki
+title: "Company"
+description: "Company facts and people."

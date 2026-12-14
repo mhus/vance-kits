@@ -1,0 +1,14 @@
+{
+  "note": "German domestic rates as a starting point. Not tax advice: have them checked, and add a year before using it.",
+  "country": "DE",
+  "currency": "EUR",
+  "years": {
+    "2026": {
+      "fullDay": 28.00,
+      "partialDay": 14.00,
+      "mealReduction": { "breakfast": 0.20, "lunch": 0.40, "dinner": 0.40 },
+      "kilometre": { "car": 0.30, "motorcycle": 0.20 },
+      "overnight": 20.00
+    }
+  }
+}

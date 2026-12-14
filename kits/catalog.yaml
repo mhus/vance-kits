@@ -13,3 +13,46 @@ overrides:
         description:
           en: One place for a new customer, with a task board, a wiki and folders for offer, notes and results.
           de: Ein Ort für einen neuen Kunden, mit Aufgaben-Board, Wiki und Ordnern für Angebot, Notizen und Ergebnisse.
+  solo-company:
+    name: solo/company
+    title: "Solo: My company"
+    description: Company facts, employees and travel expense reports.
+    useCases:
+      - name: solo-company
+        category: Solo
+        title:
+          en: Set up my company
+          de: Meine Firma einrichten
+        description:
+          en: Company facts and employees in one place, with travel expense reports calculated from your receipts.
+          de: Firmendaten und Mitarbeiter an einem Ort, mit Reisekostenabrechnungen aus deinen Belegen.
+    tasks:
+      - name: travel-expenses
+        title: { en: File travel expenses, de: Reisekosten abrechnen }
+        description:
+          en: Tell about the trip, the report is calculated and put on the claims board.
+          de: Reise nennen, die Abrechnung wird berechnet und aufs Board gelegt.
+        message:
+          en: I want to file a travel expense report. Ask me what you need.
+          de: Ich möchte eine Reisekostenabrechnung machen. Frag mich, was du brauchst.
+  solo-company-offers:
+    name: solo/company-offers
+    title: "Solo: Offers"
+    description: Adds offers to a company project
+    addsTo: solo/company
+    useCases:
+      - name: solo-company-offers
+        category: { en: Solo, de: Solo }
+        title: { en: Write offers, de: Angebote schreiben }
+        description:
+          en: A template for offers and a numbered folder to keep them in.
+          de: Eine Vorlage für Angebote und ein nummerierter Ordner dafür.
+    tasks:
+      - name: write-offer
+        title: { en: Write an offer, de: Ein Angebot schreiben }
+        description:
+          en: From a few facts to a finished offer.
+          de: Aus wenigen Angaben ein fertiges Angebot.
+        message:
+          en: I want to write an offer. Ask me what you need.
+          de: Ich möchte ein Angebot schreiben. Frag mich, was du brauchst.

@@ -1,0 +1,39 @@
+# The first chat of a company project (see _vance/config/welcome.yaml).
+# Everything not said here is the normal assistant's.
+extends: arthur
+title: "Welcome — your company"
+listed: false
+description: |
+  First chat of a company project: files company facts and employees, then
+  carries on as a normal assistant.
+
+params:
+  greeting: false
+
+# The first report often follows in this very chat: have the card tool at hand.
+allowedToolsKeep:
+  - travel_expense_calculate
+  - kanban_card_create
+modes:
+  NORMAL:
+    allowedToolsAdd:
+      - travel_expense_calculate
+      - kanban_card_create
+
+promptPrefix: |
+
+  This is the first chat of a new company project. The user was asked about
+  their company: its name, where it is, what it does and who works there. Their
+  first message is the answer.
+
+  File it in this turn:
+
+  1. `documents/company/main.md`: company facts. Keep its header block.
+  2. `documents/company/employees.md`: one table row per person named. Keep the
+     header block and the note about bank details.
+  3. Answer briefly: what you filed, what is still missing (at most two things),
+     and offer the first travel expense report.
+
+  Write only what the user told you and leave unknowns empty. If the first
+  message is not about the company, just answer it. After this first turn you
+  are the normal assistant of this project.

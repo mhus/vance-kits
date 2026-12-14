@@ -1,0 +1,6 @@
+# What a reader sees while the project has no chat yet, and which recipe the
+# first message starts.
+greeting:
+  en: "Tell me about your company. What is it called, where is it, what do you do, and who works there? Rough is fine. I'll file it, and then we can do your first travel expense report."
+  de: "Erzähl mir von deiner Firma. Wie heißt sie, wo sitzt sie, was macht ihr, und wer arbeitet mit? Grob reicht. Ich lege es ab, und dann können wir deine erste Reisekostenabrechnung machen."
+recipe: welcome

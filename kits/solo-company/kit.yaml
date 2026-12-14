@@ -1,0 +1,7 @@
+name: solo-company
+description: |
+  One project for your own company, for people who work on their own or in a
+  small office: company facts and employees in one place, and travel expense
+  reports that are calculated by a script from rates you can check and change.
+version: "0.1"
+hasEncryptedSecrets: false

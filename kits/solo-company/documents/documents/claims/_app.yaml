@@ -1,0 +1,13 @@
+$meta:
+  kind: application
+  app: kanban
+title: "Travel claims"
+description: "Where each travel expense report stands."
+kanban:
+  columns:
+    draft: { title: "Draft", order: 1 }
+    submitted: { title: "Submitted", order: 2 }
+    approved: { title: "Approved", order: 3 }
+    paid: { title: "Paid", order: 4 }
+  status:
+    column: submitted

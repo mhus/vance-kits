@@ -1,0 +1,5 @@
+$meta:
+  kind: application
+  app: common-desktop
+title: "Overview"
+description: "Your company in one place."

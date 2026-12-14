@@ -1,0 +1,33 @@
+type: scripted
+description: >-
+  Calculates a travel expense report (daily allowance, meal reductions,
+  mileage, overnight allowance, receipts) from the company's rates. Always use
+  it for these figures; never calculate them yourself.
+primary: true
+parameters:
+  timeoutMs: 10000
+  scriptPath: documents/scripts/travel-expenses.js
+  inputs:
+    - { name: start, type: string, description: "Departure, local time, YYYY-MM-DDTHH:mm" }
+    - { name: end, type: string, description: "Return, local time, YYYY-MM-DDTHH:mm" }
+    - { name: country, type: string, required: false, description: "ISO code; only DE has rates" }
+    # Lists of objects travel as JSON text: a scripted tool's arrays hold strings only.
+    - name: meals
+      type: string
+      required: false
+      description: >-
+        Meals somebody else paid for, as a JSON array with one object per day:
+        [{"date":"2026-12-09","breakfast":true,"lunch":false,"dinner":false}]
+    - { name: vehicle, type: string, required: false, description: "car or motorcycle" }
+    - { name: km, type: number, required: false, description: "All kilometres driven with it" }
+    - name: overnights
+      type: integer
+      required: false
+      description: Nights claimed with the flat rate because there is no hotel receipt
+    - name: receipts
+      type: string
+      required: false
+      description: >-
+        Confirmed receipts as a JSON array:
+        [{"date":"2026-12-08","what":"Hotel","amount":96.5}]
+    - { name: advance, type: number, required: false, description: "Already paid to the traveller" }
