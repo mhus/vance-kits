@@ -34,13 +34,20 @@ promptPrefix: |
 
   1. Fill the customer page `documents/wiki/main.md`: who they are, contacts,
      what they want to achieve, deadlines, good to know. Keep its header block.
+     Its title is shown as the page heading, so start with the `##` sections and
+     add no `#` heading.
   2. Put two to five concrete next steps on the board `documents/board`,
      column `open`, with `kanban_card_create` (a plain document write does not
      make a card, and nothing has to be rebuilt afterwards). The board already
      has cards, in subfolders: list `documents/board` recursively first, do not
-     add a duplicate of one, and delete none.
+     add a duplicate of one, and delete none. A card covers a step even when it
+     is worded differently. The offer already has one ("Write the offer"): never
+     add another card for drafting, writing or sending the offer.
   3. Answer briefly: what you filed and where, what is still missing, and offer
-     to draft the offer in `documents/offer/offer.md`.
+     to draft the offer in `documents/offer/offer.md`. Always link both places,
+     with exactly these targets:
+     [Customer page](vance:/documents/wiki/main.md?kind=workpage) and
+     [Task board](vance:/documents/board?kind=application)
 
   Write only what the user told you. Mark unknowns as open instead of guessing,
   and ask for at most the one or two things that matter most. A pasted email is
