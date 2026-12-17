@@ -113,8 +113,8 @@ promptHint: |
   - `trello_rest__post-checklists` — create a checklist; `idCard` is required
   - `trello_rest__post-checklists-id-checkitems` — add an item; `id` (the checklist) and `name`
 
-  Lists of cards can be large: pass `fields` (e.g. `name,idList,due`) and
-  `limit` on the card reads and search (`cards_limit`) instead of fetching everything.
+  Card results can be large: pass `fields` (e.g. `name,idList,due`) on
+  `get-cards-id`, and `card_fields` / `cards_limit` on `get-search`.
 
   Cards are not deleted, only archived. Tell the user which board and list
   a card went to.
