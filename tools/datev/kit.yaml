@@ -1,0 +1,23 @@
+name: tools-datev
+description: |
+  DATEV connector for a tax firm: the user signs in with their DATEV login; Vance sends documents to DATEV
+  Unternehmen online and exports bookkeeping data into project documents. Needs the DATEV addon in the brain.
+
+  After apply:
+
+    documents/_vance/oauth/datev.yaml         — provider; documents and accounting are scope options
+    documents/_vance/server-tools/datev.yaml  — the DATEV tools of the chosen areas
+    setting oauth.datev.client_secret         — encrypted on _tenant
+
+  Prerequisites:
+
+    - An app in the DATEV developer portal (developer.datev.de) subscribed to accounting:clients and, per area,
+      accounting:documents / accounting:dataexchange.
+    - Redirect URL of the app: <brain>/brain/<tenant>/oauth-client/datev/callback
+
+  A DATEV login lasts at most eleven hours; then the user connects again.
+
+  A project can be bound to one DATEV client with _vance/config/datev.yaml:  client: "29098-55003"
+version: "1.0"
+artifact: true
+hasEncryptedSecrets: false

@@ -1,0 +1,53 @@
+name: datev
+title: "DATEV (vouchers and bookkeeping data)"
+description: |
+  Connect Vance to DATEV with the user's own DATEV login. Vance can send documents as vouchers to DATEV
+  Unternehmen online and export bookkeeping data of a client into project documents.
+
+  After apply: open Web-UI → Connected Accounts → datev → "Connect".
+
+icon: link
+
+inputs:
+  - name: environment
+    type: select
+    label: "DATEV environment"
+    help: "Sandbox for an app that DATEV has not released for production yet."
+    required: true
+    default: sandbox
+    choices:
+      - { value: sandbox,    label: "Sandbox" }
+      - { value: production, label: "Production" }
+
+  - name: features
+    type: multiselect
+    label: "Areas"
+    help: >
+      Pick at least one. Subscribe the matching API product for the app in the DATEV developer portal.
+    required: true
+    choices:
+      - { value: documents,  label: "Send vouchers (Belege)",  default: true }
+      - { value: accounting, label: "Read bookkeeping data",   default: true }
+
+  - name: clientId
+    type: string
+    label: "Client ID"
+    help: "From the app page in the DATEV developer portal."
+    required: true
+
+  - name: clientSecret
+    type: password
+    label: "Client Secret"
+    help: "Encrypted at rest. Stored as tenant-setting oauth.datev.client_secret."
+    required: true
+    target:
+      kind: setting
+      scope: project
+      project: _tenant
+      key: oauth.datev.client_secret
+
+postInstall:
+  kind: oauth-connect
+  provider: datev
+  message: >
+    Final step: open Connected Accounts in the Web-UI and click "Connect" next to datev.

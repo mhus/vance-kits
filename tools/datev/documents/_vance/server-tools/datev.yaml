@@ -1,0 +1,12 @@
+name: datev
+type: datev
+description: >
+  DATEV: clients, sending vouchers to DATEV Unternehmen online, exporting bookkeeping data.
+enabled: true
+primary: false
+defaultDeferred: false
+labels:
+  - datev
+parameters:
+  provider: datev
+  features: {{var:features}}

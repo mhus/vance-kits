@@ -1,0 +1,31 @@
+# OAuth provider for DATEV (provider type "datev", from the DATEV addon).
+#
+# The URLs follow from extra.environment (sandbox | production); they are not configurable, so the client secret
+# only ever goes to DATEV. The secret is the tenant setting oauth.datev.client_secret.
+#
+# Redirect URL to register for the app: <brain>/brain/<tenant>/oauth-client/datev/callback
+
+type: datev
+clientId: {{var:clientId}}
+scopes:
+  - openid
+  - profile
+  - email
+  - datev:accounting:clients
+scopeOptions:
+  - name: documents
+    label: { en: "Vouchers", de: "Belege" }
+    levels:
+      - value: write
+        label: { en: "Send vouchers", de: "Belege übertragen" }
+        scopes: ["accounting:documents", "accounting:clients:read"]
+  - name: accounting
+    label: { en: "Bookkeeping data", de: "Buchhaltungsdaten" }
+    levels:
+      - value: read
+        label: { en: "Read", de: "Lesen" }
+        scopes: ["datev:accounting:exchange"]
+enabledOptions: {{var:features}}
+extra:
+  usePkce: true
+  environment: {{var:environment}}
