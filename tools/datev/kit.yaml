@@ -17,7 +17,8 @@ description: |
 
   A DATEV login lasts at most eleven hours; then the user connects again.
 
-  A project can be bound to one DATEV client with _vance/config/datev.yaml:  client: "29098-55003"
+  DATEV work needs a project per client: a project admin sets the project setting  datev.client = 29098-55003
+  (agents cannot set it). Only documents a person has approved can be sent.
 version: "1.0"
 artifact: true
 hasEncryptedSecrets: false
