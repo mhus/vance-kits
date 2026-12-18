@@ -1,7 +1,7 @@
 name: datev
 type: datev
 description: >
-  DATEV: clients, sending vouchers to DATEV Unternehmen online, exporting bookkeeping data.
+  DATEV: clients, sending vouchers and incoming invoices to DATEV Unternehmen online, exporting bookkeeping data.
 enabled: true
 primary: false
 defaultDeferred: false

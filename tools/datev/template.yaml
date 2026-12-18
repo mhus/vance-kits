@@ -1,8 +1,9 @@
 name: datev
-title: "DATEV (vouchers and bookkeeping data)"
+title: "DATEV (vouchers, invoices and bookkeeping data)"
 description: |
   Connect Vance to DATEV with the user's own DATEV login. Vance can send documents as vouchers to DATEV
-  Unternehmen online and export bookkeeping data of a client into project documents.
+  Unternehmen online, send incoming invoices as structured data with their receipt image, and export
+  bookkeeping data of a client into project documents.
 
   After apply: open Web-UI → Connected Accounts → datev → "Connect". The chat names the DATEV client; to pin a
   project to one client, set the project setting datev.client to the DATEV client id. Only approved documents can
@@ -29,6 +30,7 @@ inputs:
     required: true
     choices:
       - { value: documents,  label: "Send vouchers (Belege)",  default: true }
+      - { value: invoices,   label: "Send incoming invoices (structured data)", default: true }
       - { value: accounting, label: "Read bookkeeping data",   default: true }
 
   - name: clientId

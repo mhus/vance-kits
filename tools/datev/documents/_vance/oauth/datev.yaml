@@ -19,6 +19,12 @@ scopeOptions:
       - value: write
         label: { en: "Send vouchers", de: "Belege übertragen" }
         scopes: ["accounting:documents", "accounting:clients:read"]
+  - name: invoices
+    label: { en: "Incoming invoices", de: "Eingangsrechnungen" }
+    levels:
+      - value: write
+        label: { en: "Send invoices", de: "Rechnungen übertragen" }
+        scopes: ["accounting:dxso-jobs", "accounting:clients:read"]
   - name: accounting
     label: { en: "Bookkeeping data", de: "Buchhaltungsdaten" }
     levels:
