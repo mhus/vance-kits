@@ -25,6 +25,12 @@ scopeOptions:
       - value: write
         label: { en: "Send invoices", de: "Rechnungen übertragen" }
         scopes: ["accounting:dxso-jobs", "accounting:clients:read"]
+  - name: bookings
+    label: { en: "Booking batches", de: "Buchungsstapel" }
+    levels:
+      - value: write
+        label: { en: "Hand over booking batches", de: "Buchungsstapel übergeben" }
+        scopes: ["datev:accounting:extf-files-import", "accounting:clients:read"]
   - name: accounting
     label: { en: "Bookkeeping data", de: "Buchhaltungsdaten" }
     levels:

@@ -1,27 +1,27 @@
 name: tools-datev
 description: |
   DATEV connector for a tax firm: the user signs in with their DATEV login; Vance sends documents to DATEV
-  Unternehmen online, sends incoming invoices as structured data with their receipt image and exports
-  bookkeeping data into project documents. Needs the DATEV addon in the brain.
+  Unternehmen online, sends incoming invoices as structured data with their receipt image, hands booking
+  batches (Buchungsstapel) over to the DATEV data center and exports bookkeeping data into project documents. Needs the DATEV addon in the brain.
 
   After apply:
 
-    documents/_vance/oauth/datev.yaml         — provider; documents, invoices and accounting are scope options
+    documents/_vance/oauth/datev.yaml         — provider; documents, invoices, bookings and accounting are scope options
     documents/_vance/server-tools/datev.yaml  — the DATEV tools of the chosen areas
     setting oauth.datev.client_secret         — encrypted on _tenant
 
   Prerequisites:
 
     - An app in the DATEV developer portal (developer.datev.de) subscribed to accounting:clients and, per area,
-      accounting:documents / accounting:dxso-jobs / accounting:dataexchange.
+      accounting:documents / accounting:dxso-jobs / accounting:extf-files / accounting:dataexchange.
     - Redirect URL of the app: <brain>/brain/<tenant>/oauth-client/datev/callback
 
   A DATEV login lasts at most eleven hours; then the user connects again.
 
   The DATEV client is a tool parameter, so a chat can switch between clients. To pin a project to one client, a
   project admin sets the project setting  datev.client = 29098-55003  (agents cannot set it); that project then
-  refuses any other client. Only documents a person has approved can be sent; an invoice goes out as a draft
-  (datev/invoices/…) that a person approves first.
+  refuses any other client. Only documents a person has approved can be sent; an invoice and a booking batch go out as a draft
+  (datev/invoices/…, datev/bookings/…) that a person approves first.
 version: "1.0"
 artifact: true
 hasEncryptedSecrets: false
