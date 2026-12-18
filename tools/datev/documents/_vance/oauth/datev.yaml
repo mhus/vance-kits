@@ -29,7 +29,7 @@ scopeOptions:
     label: { en: "Booking batches", de: "Buchungsstapel" }
     levels:
       - value: write
-        label: { en: "Hand over booking batches", de: "Buchungsstapel übergeben" }
+        label: { en: "Hand over booking batches and master data", de: "Buchungsstapel und Stammdaten übergeben" }
         scopes: ["datev:accounting:extf-files-import", "accounting:clients:read"]
   - name: accounting
     label: { en: "Bookkeeping data", de: "Buchhaltungsdaten" }

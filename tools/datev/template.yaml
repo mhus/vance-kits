@@ -1,5 +1,5 @@
 name: datev
-title: "DATEV (vouchers, invoices, bookings and bookkeeping data)"
+title: "DATEV (vouchers, invoices, bookings, master data and bookkeeping data)"
 description: |
   Connect Vance to DATEV with the user's own DATEV login. Vance can send documents as vouchers to DATEV
   Unternehmen online, send incoming invoices as structured data with their receipt image, hand booking
@@ -32,7 +32,7 @@ inputs:
     choices:
       - { value: documents,  label: "Send vouchers (Belege)",  default: true }
       - { value: invoices,   label: "Send incoming invoices (structured data)", default: true }
-      - { value: bookings,   label: "Hand over booking batches (Buchungsstapel)", default: false }
+      - { value: bookings,   label: "Hand over booking batches (Buchungsstapel) and customer/vendor master data", default: false }
       - { value: accounting, label: "Read bookkeeping data",   default: true }
 
   - name: clientId
