@@ -4,8 +4,9 @@ description: |
   Connect Vance to DATEV with the user's own DATEV login. Vance can send documents as vouchers to DATEV
   Unternehmen online and export bookkeeping data of a client into project documents.
 
-  After apply: open Web-UI → Connected Accounts → datev → "Connect". Then give each client its own project and set
-  the project setting datev.client to the DATEV client id. Only approved documents can be sent.
+  After apply: open Web-UI → Connected Accounts → datev → "Connect". The chat names the DATEV client; to pin a
+  project to one client, set the project setting datev.client to the DATEV client id. Only approved documents can
+  be sent.
 
 icon: link
 
